@@ -1,0 +1,2758 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#102247">
+  <title>Controle Financeiro Pessoal</title>
+  <style>
+    :root {
+      --bg-top: #f3f6fb;
+      --bg-bottom: #e6edf9;
+      --surface: rgba(255,255,255,.94);
+      --surface-strong: #ffffff;
+      --surface-soft: rgba(255,255,255,.72);
+      --line: rgba(17,34,71,.09);
+      --text: #122240;
+      --muted: #68758d;
+      --primary: #1849b8;
+      --primary-strong: #11347f;
+      --accent: #10969a;
+      --ok: #12835a;
+      --warn: #db8c2b;
+      --danger: #cf455d;
+      --shadow: 0 18px 38px rgba(12,24,55,.12);
+      --shadow-lg: 0 28px 56px rgba(12,24,55,.18);
+      --shadow-soft: 0 12px 28px rgba(12,24,55,.1);
+      --display: "Aptos Display", "Trebuchet MS", "Segoe UI Variable", sans-serif;
+      --body: "Aptos", "Segoe UI", "Trebuchet MS", sans-serif;
+    }
+
+    body[data-theme="dark"] {
+      --bg-top: #07111f;
+      --bg-bottom: #101c31;
+      --surface: rgba(15,24,41,.92);
+      --surface-strong: #111d32;
+      --surface-soft: rgba(18,31,53,.84);
+      --line: rgba(255,255,255,.08);
+      --text: #eff5ff;
+      --muted: #9eacc8;
+      --primary: #5f8cff;
+      --primary-strong: #9bb8ff;
+      --accent: #36c6c6;
+      --ok: #4fd39c;
+      --warn: #f3b252;
+      --danger: #ff7d96;
+      --shadow: 0 18px 42px rgba(0,0,0,.34);
+      --shadow-lg: 0 30px 62px rgba(0,0,0,.42);
+      --shadow-soft: 0 16px 30px rgba(0,0,0,.28);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--body);
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(16,150,154,.14), transparent 30%),
+        radial-gradient(circle at top right, rgba(24,73,184,.16), transparent 24%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      transition: background .24s ease, color .24s ease;
+    }
+
+    button, input, select { font: inherit; max-width: 100%; }
+    img { display: block; max-width: 100%; }
+    .hidden { display: none !important; }
+    .screen { min-height: 100vh; }
+
+    .auth-screen {
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+    }
+
+    .auth-wrap,
+    .app-shell {
+      width: min(100%, 480px);
+      margin: 0 auto;
+    }
+
+    .auth-wrap {
+      display: grid;
+      gap: 16px;
+    }
+
+    .brand,
+    .hero,
+    .panel,
+    .card,
+    .insight,
+    .modal-sheet,
+    .auth-card {
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      position: relative;
+      overflow: hidden;
+      transition: transform .34s cubic-bezier(.22, 1, .36, 1), box-shadow .34s ease, border-color .34s ease, background .34s ease;
+    }
+
+    .auth-card::before,
+    .panel::before,
+    .card::before,
+    .insight::before,
+    .modal-sheet::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255,255,255,0), rgba(24,73,184,.28), rgba(16,150,154,.24), rgba(255,255,255,0));
+      pointer-events: none;
+    }
+
+    .brand {
+      border-radius: 30px;
+      padding: 22px;
+      color: #fff;
+      background: linear-gradient(145deg, rgba(12,24,55,.97), rgba(24,73,184,.9));
+      box-shadow: var(--shadow-lg);
+    }
+
+    .brand small {
+      display: block;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-size: .76rem;
+      color: rgba(255,255,255,.7);
+      margin-bottom: 8px;
+    }
+
+    .brand h1,
+    h2,
+    h3,
+    h4 {
+      margin: 0;
+      font-family: var(--display);
+      letter-spacing: -.03em;
+    }
+
+    .brand h1 { font-size: 1.72rem; line-height: 1.08; }
+    .brand p { margin: 10px 0 0; color: rgba(255,255,255,.8); line-height: 1.45; }
+
+    .auth-card {
+      background: var(--surface);
+      border-radius: 28px;
+      padding: 18px;
+    }
+
+    .auth-tabs,
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding: 8px;
+      border-radius: 20px;
+      background: rgba(24,73,184,.08);
+    }
+
+    body[data-theme="dark"] .auth-tabs,
+    body[data-theme="dark"] .segmented {
+      background: rgba(95,140,255,.12);
+    }
+
+    .auth-tabs button,
+    .segmented button {
+      min-height: 44px;
+      border: 0;
+      border-radius: 14px;
+      background: transparent;
+      color: var(--primary-strong);
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .28s cubic-bezier(.22, 1, .36, 1), background .28s ease, box-shadow .28s ease, color .28s ease;
+    }
+
+    .auth-tabs button.active,
+    .segmented button.active {
+      background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(235,242,255,.95));
+      box-shadow: 0 10px 18px rgba(24,73,184,.14);
+      color: var(--primary);
+    }
+
+    body[data-theme="dark"] .auth-tabs button.active,
+    body[data-theme="dark"] .segmented button.active {
+      background: linear-gradient(180deg, rgba(37,53,82,.96), rgba(19,31,53,.96));
+      color: #fff;
+    }
+
+    .auth-form,
+    .data-form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .auth-form { margin-top: 16px; }
+
+    .field,
+    .field-group {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field label,
+    .field-title {
+      font-size: .86rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      min-width: 0;
+      padding: 14px 15px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--surface-strong);
+      color: var(--text);
+      outline: none;
+      transition: border-color .24s ease, box-shadow .24s ease, transform .24s ease, background .24s ease;
+    }
+
+    input[type="date"] {
+      width: 100%;
+      min-width: 0;
+    }
+
+    body[data-theme="dark"] .field input,
+    body[data-theme="dark"] .field select {
+      background: rgba(10,19,34,.78);
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: rgba(24,73,184,.4);
+      box-shadow: 0 0 0 4px rgba(24,73,184,.1);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 4px rgba(24,73,184,.14);
+    }
+
+    .form-row,
+    .summary-grid,
+    .history-grid,
+    .planner-grid,
+    .profile-grid,
+    .stats-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .summary-grid,
+    .history-grid,
+    .planner-grid,
+    .stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stack > .form-row,
+    .auth-form .form-row,
+    .data-form .form-row,
+    .profile-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .form-row > *,
+    .summary-grid > *,
+    .history-grid > *,
+    .planner-grid > *,
+    .profile-grid > *,
+    .stats-grid > *,
+    .row-main > * {
+      min-width: 0;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .button-row > * {
+      flex: 1 1 160px;
+    }
+
+    .primary,
+    .secondary,
+    .ghost,
+    .danger-btn {
+      min-height: 46px;
+      border: 0;
+      border-radius: 16px;
+      cursor: pointer;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform .28s cubic-bezier(.22, 1, .36, 1), box-shadow .28s ease, background .28s ease, color .28s ease, opacity .28s ease;
+      will-change: transform;
+    }
+
+    .primary {
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary) 0%, #2f6fff 56%, #5e93ff 100%);
+      box-shadow: 0 16px 28px rgba(24,73,184,.24), inset 0 1px 0 rgba(255,255,255,.18);
+      padding: 0 18px;
+    }
+
+    .secondary,
+    .ghost,
+    .danger-btn {
+      padding: 0 14px;
+    }
+
+    .secondary { background: linear-gradient(180deg, rgba(24,73,184,.15), rgba(24,73,184,.1)); color: var(--primary); box-shadow: inset 0 1px 0 rgba(255,255,255,.24); }
+    .ghost { background: linear-gradient(180deg, rgba(17,34,71,.1), rgba(17,34,71,.07)); color: var(--text); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+    .danger-btn { background: linear-gradient(180deg, rgba(207,69,93,.15), rgba(207,69,93,.1)); color: var(--danger); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+    .primary:active,.secondary:active,.ghost:active,.danger-btn:active { transform: scale(.985); }
+
+    .item-actions button,
+    .nav button,
+    .alert button,
+    .modal-close,
+    .profile-badge {
+      transition: transform .28s cubic-bezier(.22, 1, .36, 1), box-shadow .28s ease, background .28s ease, color .28s ease, opacity .28s ease;
+      will-change: transform;
+    }
+
+    .helper,
+    .foot,
+    .auth-note {
+      color: var(--muted);
+      font-size: .8rem;
+      line-height: 1.4;
+    }
+
+    .app-screen { padding-bottom: 92px; }
+    .app-shell { padding: 18px 16px 22px; }
+    .stack { display: grid; gap: 16px; }
+
+    .hero {
+      padding: 20px;
+      border-radius: 30px;
+      color: #fff;
+      background: linear-gradient(145deg, rgba(10,21,44,.98), rgba(24,73,184,.9));
+      box-shadow: var(--shadow-lg);
+      isolation: isolate;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0) 38%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -104px;
+      top: -112px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(54,198,198,.22), rgba(54,198,198,0));
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-top,
+    .hero-body,
+    .section-head,
+    .row-main,
+    .modal-head,
+    .profile-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .hero-body { margin-top: 18px; align-items: center; }
+
+    .profile-badge {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .eyebrow {
+      display: block;
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: rgba(255,255,255,.72);
+      margin-bottom: 5px;
+    }
+
+    .profile-login,
+    .month-chip,
+    .chip {
+      font-size: .82rem;
+      color: rgba(255,255,255,.78);
+    }
+
+    .month-chip,
+    .chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.16);
+      font-weight: 700;
+      text-transform: capitalize;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+      align-items: flex-start;
+      max-width: 100%;
+    }
+
+    .toolbar .ghost {
+      min-height: 40px;
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      padding: 0 12px;
+      border: 1px solid rgba(255,255,255,.12);
+      white-space: nowrap;
+      box-shadow: none;
+    }
+
+    .hero-label {
+      display: block;
+      font-size: .92rem;
+      color: rgba(255,255,255,.72);
+      margin-bottom: 6px;
+    }
+
+    .hero-balance {
+      display: block;
+      font-family: var(--display);
+      font-size: clamp(2rem, 5vw, 2.7rem);
+      line-height: 1;
+      letter-spacing: -.05em;
+    }
+
+    .hero-balance.negative { color: #ffd7de; }
+    .hero-text { margin: 10px 0 0; color: rgba(255,255,255,.8); line-height: 1.42; }
+
+    .stat {
+      padding: 12px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.1));
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
+      transition: transform .3s cubic-bezier(.22, 1, .36, 1), box-shadow .3s ease, background .3s ease;
+    }
+
+    .stat span {
+      display: block;
+      font-size: .74rem;
+      color: rgba(255,255,255,.68);
+      margin-bottom: 4px;
+    }
+
+    .stat strong { display: block; font-size: .92rem; }
+
+    .alert {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      border: 1px solid transparent;
+      box-shadow: var(--shadow);
+      background: var(--surface-strong);
+    }
+
+    .alert.warning { background: #fff5e6; border-color: rgba(219,140,43,.24); color: #82511c; }
+    .alert.danger { background: #ffecef; border-color: rgba(207,69,93,.2); color: #8f2137; }
+    .alert.success { background: #ecfbf4; border-color: rgba(18,131,90,.18); color: #0f6444; }
+    .alert button { width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(17,34,71,.08); color: inherit; cursor: pointer; }
+
+    .tab { display: none; }
+    .tab.active { display: block; animation: fade .26s ease both; }
+
+    .section-head {
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .section-head h2 {
+      font-size: 1.24rem;
+      letter-spacing: -.04em;
+    }
+
+    .section-head h3 {
+      font-size: 1.05rem;
+      letter-spacing: -.03em;
+    }
+
+    .section-head span {
+      color: var(--muted);
+      font-size: .87rem;
+      font-weight: 600;
+    }
+
+    .panel,
+    .card,
+    .insight {
+      padding: 18px;
+      border-radius: 26px;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, var(--surface) 0%, rgba(246,250,255,.92) 100%);
+    }
+
+    body[data-theme="dark"] .panel {
+      background: linear-gradient(180deg, rgba(17,28,46,.96), rgba(21,35,59,.92));
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(240,246,255,.92));
+      box-shadow: var(--shadow-soft);
+    }
+
+    body[data-theme="dark"] .card {
+      background: linear-gradient(180deg, rgba(20,32,54,.98), rgba(17,28,46,.94));
+    }
+
+    .panel h3,
+    .panel h4,
+    .card h4 {
+      margin: 0 0 14px;
+      font-size: 1.03rem;
+    }
+
+    .card small,
+    .panel small,
+    .insight small {
+      color: var(--muted);
+      line-height: 1.38;
+    }
+
+    .card strong,
+    .insight strong {
+      display: block;
+      font-family: var(--display);
+      font-size: 1.3rem;
+      letter-spacing: -.04em;
+      margin-top: 8px;
+    }
+
+    .insight {
+      background: linear-gradient(140deg, rgba(255,255,255,.96), rgba(233,242,255,.92));
+    }
+
+    body[data-theme="dark"] .insight {
+      background: linear-gradient(140deg, rgba(18,31,53,.98), rgba(27,45,78,.92));
+    }
+
+    .metric-list,
+    .list,
+    .category-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .metric-row,
+    .item,
+    .category-item {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      border-radius: 18px;
+      padding: 14px;
+      transition: transform .3s cubic-bezier(.22, 1, .36, 1), box-shadow .3s ease, border-color .3s ease, background .3s ease;
+    }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .metric-row strong,
+    .category-item strong { margin: 0; font-family: var(--body); font-size: 1rem; }
+
+    .item {
+      display: grid;
+      gap: 12px;
+    }
+
+    .row-main strong { display: block; margin-bottom: 4px; }
+    .row-main span { color: var(--muted); font-size: .82rem; line-height: 1.35; }
+
+    .amount {
+      text-align: right;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .amount.in { color: var(--ok); }
+    .amount.out { color: var(--danger); }
+    .amount.neutral { color: var(--primary); }
+
+    .tags,
+    .item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: .74rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .tag.info { background: rgba(24,73,184,.11); color: var(--primary); border-color: rgba(24,73,184,.12); }
+    .tag.pending { background: rgba(219,140,43,.14); color: #9f5d15; border-color: rgba(219,140,43,.14); }
+    .tag.due { background: rgba(207,69,93,.14); color: #97223a; border-color: rgba(207,69,93,.12); }
+    .tag.done { background: rgba(18,131,90,.14); color: #116545; border-color: rgba(18,131,90,.12); }
+
+    .item-actions button {
+      min-height: 40px;
+      border: 0;
+      border-radius: 14px;
+      padding: 0 12px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
+      background: linear-gradient(180deg, rgba(17,34,71,.1), rgba(17,34,71,.07));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .item-actions .danger-action { background: linear-gradient(180deg, rgba(207,69,93,.15), rgba(207,69,93,.1)); color: var(--danger); }
+
+    .empty {
+      padding: 18px;
+      border: 1px dashed var(--line);
+      border-radius: 18px;
+      text-align: center;
+      color: var(--muted);
+      line-height: 1.45;
+      background: rgba(255,255,255,.45);
+    }
+
+    body[data-theme="dark"] .empty { background: rgba(11,20,36,.45); }
+
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,.18);
+      color: #fff;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .avatar.large { width: 62px; height: 62px; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar-fallback { font-size: 1rem; }
+
+    .nav {
+      position: fixed;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      width: min(calc(100% - 24px), 440px);
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      border-radius: 24px;
+      background: rgba(12,24,55,.9);
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: 0 24px 40px rgba(12,24,55,.28);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 30;
+    }
+
+    .nav button {
+      border: 0;
+      border-radius: 18px;
+      padding: 10px 4px;
+      display: grid;
+      justify-items: center;
+      gap: 4px;
+      cursor: pointer;
+      background: transparent;
+      color: rgba(255,255,255,.76);
+      transition: transform .28s cubic-bezier(.22, 1, .36, 1), background .28s ease, color .28s ease, box-shadow .28s ease;
+    }
+
+    .nav button i {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-style: normal;
+      font-size: .74rem;
+      background: rgba(255,255,255,.1);
+      transition: transform .28s cubic-bezier(.22, 1, .36, 1), background .28s ease, box-shadow .28s ease;
+    }
+
+    .nav button b { font-size: .74rem; }
+    .nav button.active {
+      background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.08));
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
+    }
+
+    .nav button.active i {
+      background: linear-gradient(135deg, rgba(54,198,198,.36), rgba(95,140,255,.48));
+      box-shadow: 0 8px 16px rgba(8,18,36,.24);
+      transform: translateY(-1px);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: grid;
+      place-items: end center;
+    }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(5,12,24,.56);
+    }
+
+    .modal-sheet {
+      width: min(100%, 480px);
+      max-height: 92vh;
+      overflow: auto;
+      border-radius: 28px 28px 0 0;
+      padding: 18px;
+      background: var(--surface);
+    }
+
+    .modal-close {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      border: 0;
+      background: rgba(17,34,71,.08);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .profile-summary {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      padding: 14px;
+      border-radius: 20px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      margin: 14px 0 16px;
+      transition: transform .3s cubic-bezier(.22, 1, .36, 1), box-shadow .3s ease, border-color .3s ease;
+    }
+
+    .profile-summary strong { display: block; margin-bottom: 4px; }
+    .category-item { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    .category-item span { color: var(--muted); font-size: .82rem; }
+    .foot { margin-top: 14px; text-align: center; }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(12px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .tab.active .panel,
+    .tab.active .card,
+    .tab.active .insight {
+      animation: riseIn .42s cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    .tab.active .panel:nth-of-type(2),
+    .tab.active .card:nth-of-type(2),
+    .tab.active .insight:nth-of-type(2) {
+      animation-delay: .04s;
+    }
+
+    .tab.active .panel:nth-of-type(3),
+    .tab.active .card:nth-of-type(3) {
+      animation-delay: .08s;
+    }
+
+    .tab[data-tab="dashboard"] .summary-grid .card:nth-child(1) {
+      background: linear-gradient(180deg, rgba(233,247,240,.98), rgba(244,251,247,.92));
+    }
+
+    .tab[data-tab="dashboard"] .summary-grid .card:nth-child(2) {
+      background: linear-gradient(180deg, rgba(255,242,235,.98), rgba(255,249,245,.92));
+    }
+
+    .tab[data-tab="dashboard"] .summary-grid .card:nth-child(3) {
+      background: linear-gradient(180deg, rgba(235,245,255,.98), rgba(246,250,255,.92));
+    }
+
+    .tab[data-tab="dashboard"] .summary-grid .card:nth-child(4) {
+      background: linear-gradient(180deg, rgba(255,238,243,.98), rgba(255,247,249,.92));
+    }
+
+    body[data-theme="dark"] .tab[data-tab="dashboard"] .summary-grid .card:nth-child(1),
+    body[data-theme="dark"] .tab[data-tab="dashboard"] .summary-grid .card:nth-child(2),
+    body[data-theme="dark"] .tab[data-tab="dashboard"] .summary-grid .card:nth-child(3),
+    body[data-theme="dark"] .tab[data-tab="dashboard"] .summary-grid .card:nth-child(4) {
+      background: linear-gradient(180deg, rgba(20,32,54,.98), rgba(17,28,46,.94));
+    }
+
+    .dashboard-tools {
+      display: grid;
+      gap: 12px;
+    }
+
+    .pulse-panel,
+    .quick-panel {
+      min-height: 100%;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .01em;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .status-pill.good {
+      background: rgba(18,131,90,.12);
+      color: var(--ok);
+      border-color: rgba(18,131,90,.18);
+    }
+
+    .status-pill.warning {
+      background: rgba(219,140,43,.12);
+      color: #9f5d15;
+      border-color: rgba(219,140,43,.18);
+    }
+
+    .status-pill.danger {
+      background: rgba(207,69,93,.12);
+      color: var(--danger);
+      border-color: rgba(207,69,93,.18);
+    }
+
+    .status-pill.neutral {
+      background: rgba(24,73,184,.1);
+      color: var(--primary);
+      border-color: rgba(24,73,184,.14);
+    }
+
+    .mini-chart {
+      display: grid;
+      gap: 14px;
+    }
+
+    .chart-row {
+      display: grid;
+      gap: 8px;
+    }
+
+    .chart-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .chart-meta span {
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 700;
+    }
+
+    .chart-meta strong {
+      margin: 0;
+      font-size: 1rem;
+      font-family: var(--body);
+    }
+
+    .chart-track {
+      position: relative;
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(17,34,71,.08);
+      box-shadow: inset 0 1px 2px rgba(12,24,55,.08);
+    }
+
+    body[data-theme='dark'] .chart-track {
+      background: rgba(255,255,255,.08);
+    }
+
+    .chart-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      transition: width .52s cubic-bezier(.22, 1, .36, 1), background .28s ease, opacity .28s ease;
+    }
+
+    .chart-fill.income { background: linear-gradient(90deg, #1da66f, #4fd39c); }
+    .chart-fill.expense { background: linear-gradient(90deg, #ff8d6b, #cf455d); }
+    .chart-fill.reserve { background: linear-gradient(90deg, #1f6dff, #5f8cff); }
+    .chart-fill.free { background: linear-gradient(90deg, #10969a, #44d0cb); }
+    .chart-fill.free.negative { background: linear-gradient(90deg, #cf455d, #ff90a1); }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .quick-action {
+      min-height: 92px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 14px;
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: 6px;
+      align-content: start;
+      background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(241,246,255,.88));
+      color: var(--text);
+      box-shadow: var(--shadow-soft);
+      transition: transform .32s cubic-bezier(.22, 1, .36, 1), box-shadow .32s ease, border-color .32s ease, background .32s ease;
+    }
+
+    body[data-theme='dark'] .quick-action {
+      background: linear-gradient(180deg, rgba(18,31,53,.96), rgba(23,39,67,.92));
+    }
+
+    .quick-action i {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: rgba(24,73,184,.1);
+      color: var(--primary);
+    }
+
+    .quick-action span {
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+
+    .quick-action small {
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .icon-svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav button i svg,
+    .quick-action i svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    @media (min-width: 860px) {
+      .dashboard-tools {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .quick-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tab[data-tab="history"] .history-grid .card strong {
+      font-size: 1.4rem;
+    }
+
+    @media (hover: hover) {
+      .primary:hover,
+      .secondary:hover,
+      .ghost:hover,
+      .danger-btn:hover,
+      .item-actions button:hover,
+      .nav button:hover,
+      .auth-tabs button:hover,
+      .segmented button:hover,
+      .alert button:hover,
+      .modal-close:hover,
+      .profile-badge:hover {
+        transform: translateY(-2px);
+      }
+
+      .primary:hover {
+        box-shadow: 0 20px 34px rgba(24,73,184,.28), inset 0 1px 0 rgba(255,255,255,.18);
+      }
+
+      .secondary:hover,
+      .ghost:hover,
+      .item-actions button:hover,
+      .alert button:hover,
+      .modal-close:hover {
+        box-shadow: 0 10px 20px rgba(12,24,55,.12);
+      }
+
+      .panel:hover,
+      .card:hover,
+      .insight:hover,
+      .stat:hover,
+      .item:hover,
+      .metric-row:hover,
+      .category-item:hover,
+      .profile-summary:hover,
+      .auth-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-lg);
+        border-color: rgba(24,73,184,.18);
+      }
+    }
+
+    @media (min-width: 560px) {
+      .auth-form .form-row,
+      .data-form .form-row,
+      .profile-grid,
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 860px) {
+      .stack > .form-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .summary-grid,
+      .history-grid,
+      .planner-grid,
+      .profile-grid,
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .button-row > * {
+        flex-basis: 100%;
+      }
+
+      .app-shell { padding-left: 12px; padding-right: 12px; }
+      .nav button b { font-size: .68rem; }
+      .nav { width: min(calc(100% - 16px), 440px); bottom: 8px; }
+      .hero-top,
+      .hero-body,
+      .section-head,
+      .row-main,
+      .modal-head,
+      .profile-head {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .toolbar {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .toolbar .ghost {
+        flex: 1 1 calc(50% - 5px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <section class="screen auth-screen" id="authScreen">
+    <div class="auth-wrap">
+      <article class="brand">
+        <small>Controle pessoal offline</small>
+        <h1>Suas finanças com login, histórico e metas em um só lugar.</h1>
+        <p>Cadastre perfis locais neste aparelho, acompanhe receitas, despesas, dívidas e consulte o histórico por período com calendário.</p>
+      </article>
+
+      <article class="auth-card">
+        <div class="auth-tabs">
+          <button type="button" class="active" data-auth-tab="login">Entrar</button>
+          <button type="button" data-auth-tab="register">Cadastrar</button>
+        </div>
+
+        <form id="loginForm" class="auth-form" novalidate>
+          <div class="field">
+            <label for="loginInput">Login</label>
+            <input id="loginInput" name="login" type="text" placeholder="Seu login" autocomplete="username" required>
+          </div>
+          <div class="field">
+            <label for="loginPassword">Senha</label>
+            <input id="loginPassword" name="password" type="password" placeholder="Sua senha" autocomplete="current-password" required>
+          </div>
+          <button class="primary" type="submit">Entrar no aplicativo</button>
+          <div class="auth-note" id="authHint">Os dados ficam salvos somente neste aparelho.</div>
+        </form>
+
+        <form id="registerForm" class="auth-form hidden" novalidate>
+          <div class="form-row">
+            <div class="field">
+              <label for="registerFirstName">Nome</label>
+              <input id="registerFirstName" name="firstName" type="text" placeholder="Seu nome" required>
+            </div>
+            <div class="field">
+              <label for="registerLastName">Sobrenome</label>
+              <input id="registerLastName" name="lastName" type="text" placeholder="Seu sobrenome" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="registerLogin">Login</label>
+              <input id="registerLogin" name="login" type="text" placeholder="Crie um login" autocomplete="username" required>
+            </div>
+            <div class="field">
+              <label for="registerPassword">Senha</label>
+              <input id="registerPassword" name="password" type="password" placeholder="Crie uma senha" autocomplete="new-password" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="registerBirthDate">Data de nascimento</label>
+              <input id="registerBirthDate" name="birthDate" type="date" required>
+            </div>
+            <div class="field">
+              <label for="registerPhoto">Foto do perfil</label>
+              <input id="registerPhoto" name="photo" type="file" accept="image/*">
+            </div>
+          </div>
+          <button class="primary" type="submit">Criar cadastro</button>
+          <div class="auth-note">Se for o primeiro cadastro, os dados do layout antigo podem ser migrados para este perfil.</div>
+        </form>
+      </article>
+    </div>
+  </section>
+
+  <section class="screen app-screen hidden" id="appScreen">
+    <div class="app-shell">
+      <header class="hero">
+        <div class="hero-top">
+          <button class="profile-badge" id="openProfileButton" type="button">
+            <div class="avatar large">
+              <img id="headerAvatarImage" alt="Foto do perfil" class="hidden">
+              <span class="avatar-fallback" id="headerAvatarFallback">--</span>
+            </div>
+            <div>
+              <span class="eyebrow">Perfil ativo</span>
+              <h1 id="headerUserName">Seu nome</h1>
+              <div class="profile-login" id="headerUserLogin">@login</div>
+            </div>
+          </button>
+          <div class="toolbar">
+            <button class="ghost" id="themeToggle" type="button">Tema: claro</button>
+            <button class="ghost" id="logoutButton" type="button">Sair</button>
+          </div>
+        </div>
+
+        <div class="hero-body">
+          <div>
+            <span class="hero-label">Saldo projetado do mês</span>
+            <strong class="hero-balance" id="heroBalance">R$ 0,00</strong>
+            <p class="hero-text" id="heroHint">Adicione receitas, despesas, metas e contas para acompanhar seu mês.</p>
+          </div>
+          <div class="month-chip" id="monthChip">Mês atual</div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat"><span>Receitas</span><strong id="heroIncome">R$ 0,00</strong></div>
+          <div class="stat"><span>Despesas</span><strong id="heroExpense">R$ 0,00</strong></div>
+          <div class="stat"><span>Metas por mês</span><strong id="heroReserve">R$ 0,00</strong></div>
+          <div class="stat"><span>Dívidas</span><strong id="heroDebt">R$ 0,00</strong></div>
+        </div>
+      </header>
+
+      <section class="alert hidden" id="alertBox" aria-live="polite">
+        <div id="alertText"></div>
+        <button type="button" id="alertClose" aria-label="Fechar alerta">x</button>
+      </section>
+
+      <main>
+        <section class="tab active" data-tab="dashboard">
+          <div class="stack">
+            <div class="section-head">
+              <h2>Resumo financeiro</h2>
+              <span id="dashboardPeriod">Resumo do mês</span>
+            </div>
+
+            <div class="summary-grid">
+              <article class="card"><small>Receitas do mês</small><strong id="dashIncome">R$ 0,00</strong><div class="helper" id="dashIncomeNote">Nenhuma receita cadastrada ainda.</div></article>
+              <article class="card"><small>Despesas do mês</small><strong id="dashExpense">R$ 0,00</strong><div class="helper" id="dashExpenseNote">Despesas manuais e dívidas previstas.</div></article>
+              <article class="card"><small>Reserva para metas</small><strong id="dashReserve">R$ 0,00</strong><div class="helper" id="dashReserveNote">Quanto guardar por mês para seus sonhos.</div></article>
+              <article class="card"><small>Dívidas em aberto</small><strong id="dashDebt">R$ 0,00</strong><div class="helper" id="dashDebtNote">Contas avulsas e parceladas ainda ativas.</div></article>
+            </div>
+
+            <div class='dashboard-tools'>
+              <article class='panel pulse-panel'>
+                <div class='section-head'><h3>Pulso do mês</h3><span class='status-pill neutral' id='dashboardHealth'>Em análise</span></div>
+                <div class='mini-chart'>
+                  <div class='chart-row'>
+                    <div class='chart-meta'><span>Entradas</span><strong id='chartIncomeValue'>R$ 0,00</strong></div>
+                    <div class='chart-track'><div class='chart-fill income' id='chartIncomeBar'></div></div>
+                  </div>
+                  <div class='chart-row'>
+                    <div class='chart-meta'><span>Saídas</span><strong id='chartExpenseValue'>R$ 0,00</strong></div>
+                    <div class='chart-track'><div class='chart-fill expense' id='chartExpenseBar'></div></div>
+                  </div>
+                  <div class='chart-row'>
+                    <div class='chart-meta'><span>Metas</span><strong id='chartReserveValue'>R$ 0,00</strong></div>
+                    <div class='chart-track'><div class='chart-fill reserve' id='chartReserveBar'></div></div>
+                  </div>
+                  <div class='chart-row'>
+                    <div class='chart-meta'><span>Saldo livre</span><strong id='chartFreeValue'>R$ 0,00</strong></div>
+                    <div class='chart-track'><div class='chart-fill free' id='chartFreeBar'></div></div>
+                  </div>
+                </div>
+              </article>
+
+              <article class='panel quick-panel'>
+                <div class='section-head'><h3>Ações rápidas</h3><span>Atalhos do dia</span></div>
+                <div class='quick-actions'>
+                  <button class='quick-action' type='button' data-quick-tab='movs' data-quick-focus='incomeDesc'>
+                    <i><svg class='icon-svg' viewBox='0 0 24 24' aria-hidden='true'><path d='M12 5v14M5 12h14'/></svg></i>
+                    <span>Nova receita</span>
+                    <small>Registrar entrada</small>
+                  </button>
+                  <button class='quick-action' type='button' data-quick-tab='movs' data-quick-focus='expenseDesc'>
+                    <i><svg class='icon-svg' viewBox='0 0 24 24' aria-hidden='true'><path d='M5 12h14M15 7l4 5-4 5'/></svg></i>
+                    <span>Nova despesa</span>
+                    <small>Lançar saída</small>
+                  </button>
+                  <button class='quick-action' type='button' data-quick-tab='goals' data-quick-focus='goalName'>
+                    <i><svg class='icon-svg' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='7'/><circle cx='12' cy='12' r='2.6'/></svg></i>
+                    <span>Nova meta</span>
+                    <small>Planejar objetivo</small>
+                  </button>
+                  <button class='quick-action' type='button' data-quick-tab='bills' data-quick-focus='billDesc'>
+                    <i><svg class='icon-svg' viewBox='0 0 24 24' aria-hidden='true'><rect x='4' y='6' width='16' height='12' rx='2'/><path d='M4 10h16'/></svg></i>
+                    <span>Nova conta</span>
+                    <small>Organizar pagamento</small>
+                  </button>
+                </div>
+                <p class='helper' id='dashboardSummaryLine'>Adicione movimentações para montar um panorama mais claro do seu mês.</p>
+              </article>
+            </div>
+
+            <article class="insight">
+              <div class="section-head"><h3>Planejamento do mês</h3><span id="freeBalanceLabel">Saldo livre</span></div>
+              <div class="planner-grid">
+                <div class="metric-row"><span>Saldo projetado</span><strong id="plannerBalance">R$ 0,00</strong></div>
+                <div class="metric-row"><span>Saldo livre após metas</span><strong id="plannerFree">R$ 0,00</strong></div>
+                <div class="metric-row"><span>Pagamentos quitados no mês</span><strong id="plannerPaid">R$ 0,00</strong></div>
+                <div class="metric-row"><span>Próximo vencimento</span><strong id="plannerNextDue">Sem pendências</strong></div>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="section-head"><h3>Próximos compromissos</h3><span id="upcomingCount">0 itens</span></div>
+              <div class="empty" id="upcomingEmpty">Nenhuma despesa ou conta com vencimento registrada.</div>
+              <ul class="list hidden" id="upcomingList"></ul>
+            </article>
+          </div>
+        </section>
+
+        <section class="tab" data-tab="movs">
+          <div class="stack">
+            <div class="section-head"><h2>Movimentos</h2><span>Cadastre, edite e acompanhe por categoria</span></div>
+
+            <div class="form-row">
+              <article class="panel">
+                <div class="section-head"><h3 id="incomePanelTitle">Nova receita</h3><span>Recebimentos</span></div>
+                <form id="incomeForm" class="data-form" novalidate>
+                  <input type="hidden" id="incomeEditId">
+                  <div class="field"><label for="incomeDesc">Descrição</label><input id="incomeDesc" name="desc" type="text" maxlength="60" placeholder="Salário, freelance, comissão" required></div>
+                  <div class="field"><label for="incomeCategory">Categoria</label><input id="incomeCategory" name="category" type="text" list="incomeSuggestions" placeholder="Salário" required></div>
+                  <div class="form-row">
+                    <div class="field"><label for="incomeValue">Valor</label><input id="incomeValue" name="valor" type="text" inputmode="numeric" placeholder="R$ 0,00" data-currency required></div>
+                    <div class="field"><label for="incomeDate">Data</label><input id="incomeDate" name="data" type="date" required></div>
+                  </div>
+                  <div class="button-row">
+                    <button class="primary" type="submit" id="incomeSubmitButton">Salvar receita</button>
+                    <button class="secondary hidden" type="button" id="cancelIncomeEdit">Cancelar edição</button>
+                  </div>
+                </form>
+              </article>
+
+              <article class="panel">
+                <div class="section-head"><h3 id="expensePanelTitle">Nova despesa</h3><span>Gastos e vencimentos</span></div>
+                <form id="expenseForm" class="data-form" novalidate>
+                  <input type="hidden" id="expenseEditId">
+                  <div class="field"><label for="expenseDesc">Descrição</label><input id="expenseDesc" name="desc" type="text" maxlength="60" placeholder="Aluguel, internet, mercado" required></div>
+                  <div class="field"><label for="expenseCategory">Categoria</label><input id="expenseCategory" name="category" type="text" list="expenseSuggestions" placeholder="Moradia" required></div>
+                  <div class="form-row">
+                    <div class="field"><label for="expenseValue">Valor</label><input id="expenseValue" name="valor" type="text" inputmode="numeric" placeholder="R$ 0,00" data-currency required></div>
+                    <div class="field"><label for="expenseDue">Vencimento</label><input id="expenseDue" name="due" type="date" required></div>
+                  </div>
+                  <div class="button-row">
+                    <button class="primary" type="submit" id="expenseSubmitButton">Salvar despesa</button>
+                    <button class="secondary hidden" type="button" id="cancelExpenseEdit">Cancelar edição</button>
+                  </div>
+                </form>
+              </article>
+            </div>
+            <div class="form-row">
+              <article class="panel">
+                <div class="section-head"><h3>Receitas cadastradas</h3><span id="incomeListCount">0 itens</span></div>
+                <div class="empty" id="incomeListEmpty">As receitas cadastradas aparecem aqui com categoria, data e opção de editar.</div>
+                <ul class="list hidden" id="incomeList"></ul>
+              </article>
+              <article class="panel">
+                <div class="section-head"><h3>Despesas cadastradas</h3><span id="expenseListCount">0 itens</span></div>
+                <div class="empty" id="expenseListEmpty">As despesas cadastradas aparecem aqui com status de pagamento e edição.</div>
+                <ul class="list hidden" id="expenseList"></ul>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab" data-tab="history">
+          <div class="stack">
+            <div class="section-head"><h2>Histórico</h2><span>Filtre receitas, despesas e pagamentos por período</span></div>
+
+            <article class="panel">
+              <div class="section-head"><h3>Filtros por calendário</h3><span id="historyRangeLabel">Período atual</span></div>
+              <div class="form-row">
+                <div class="field"><label for="historyStart">Data inicial</label><input id="historyStart" type="date"></div>
+                <div class="field"><label for="historyEnd">Data final</label><input id="historyEnd" type="date"></div>
+              </div>
+              <div class="button-row">
+                <button class="primary" type="button" id="applyHistoryFilter">Aplicar período</button>
+                <button class="secondary" type="button" id="currentMonthFilter">Usar mês atual</button>
+              </div>
+            </article>
+
+            <div class="history-grid">
+              <article class="card"><small>Receitas no período</small><strong id="historyIncomeTotal">R$ 0,00</strong></article>
+              <article class="card"><small>Despesas no período</small><strong id="historyExpenseTotal">R$ 0,00</strong></article>
+              <article class="card"><small>Pagamentos registrados</small><strong id="historyPaymentsTotal">R$ 0,00</strong></article>
+              <article class="card"><small>Saldo do período</small><strong id="historyBalanceTotal">R$ 0,00</strong></article>
+            </div>
+
+            <div class="form-row">
+              <article class="panel">
+                <div class="section-head"><h3>Receitas por categoria</h3><span id="incomeCategoryCount">0 categorias</span></div>
+                <div class="empty" id="incomeCategoryEmpty">Nenhuma receita encontrada para o período filtrado.</div>
+                <ul class="category-list hidden" id="incomeCategoryList"></ul>
+              </article>
+              <article class="panel">
+                <div class="section-head"><h3>Despesas por categoria</h3><span id="expenseCategoryCount">0 categorias</span></div>
+                <div class="empty" id="expenseCategoryEmpty">Nenhuma despesa encontrada para o período filtrado.</div>
+                <ul class="category-list hidden" id="expenseCategoryList"></ul>
+              </article>
+            </div>
+
+            <article class="panel">
+              <div class="section-head"><h3>Lançamentos do período</h3><span id="historyListCount">0 itens</span></div>
+              <div class="empty" id="historyListEmpty">As receitas, despesas e parcelas do período aparecem aqui.</div>
+              <ul class="list hidden" id="historyList"></ul>
+            </article>
+
+            <article class="panel">
+              <div class="section-head"><h3>Pagamentos registrados</h3><span id="paymentHistoryCount">0 itens</span></div>
+              <div class="empty" id="paymentHistoryEmpty">Marque despesas como pagas ou dívidas como quitadas para formar este histórico.</div>
+              <ul class="list hidden" id="paymentHistoryList"></ul>
+            </article>
+          </div>
+        </section>
+
+        <section class="tab" data-tab="goals">
+          <div class="stack">
+            <div class="section-head"><h2>Sonhos e metas</h2><span>Edite objetivos e acompanhe a reserva mensal</span></div>
+            <article class="panel">
+              <div class="section-head"><h3 id="goalPanelTitle">Nova meta</h3><span>Planejamento de compra</span></div>
+              <form id="goalForm" class="data-form" novalidate>
+                <input type="hidden" id="goalEditId">
+                <div class="field"><label for="goalName">Objetivo</label><input id="goalName" name="nome" type="text" maxlength="60" placeholder="Notebook, viagem, moto, celular" required></div>
+                <div class="form-row">
+                  <div class="field"><label for="goalTotal">Valor do objetivo</label><input id="goalTotal" name="total" type="text" inputmode="numeric" placeholder="R$ 0,00" data-currency required></div>
+                  <div class="field"><label for="goalTarget">Data alvo</label><input id="goalTarget" name="target" type="date" required></div>
+                </div>
+                <div class="helper" id="goalPreview">Defina o valor e o prazo para calcular quanto juntar por mês.</div>
+                <div class="button-row">
+                  <button class="primary" type="submit" id="goalSubmitButton">Salvar meta</button>
+                  <button class="secondary hidden" type="button" id="cancelGoalEdit">Cancelar edição</button>
+                </div>
+              </form>
+            </article>
+            <article class="panel">
+              <div class="section-head"><h3>Metas ativas</h3><span id="goalsCount">0 metas</span></div>
+              <div class="empty" id="goalsEmpty">Cadastre um sonho para saber quanto precisa guardar todo mês.</div>
+              <ul class="list hidden" id="goalsList"></ul>
+            </article>
+          </div>
+        </section>
+
+        <section class="tab" data-tab="bills">
+          <div class="stack">
+            <div class="section-head"><h2>Contas e dívidas</h2><span>Avulsas, parceladas e editáveis</span></div>
+            <article class="panel">
+              <div class="section-head"><h3 id="billPanelTitle">Nova conta</h3><span>Valor total, parcelas e vencimento</span></div>
+              <form id="billForm" class="data-form" novalidate>
+                <input type="hidden" id="billEditId">
+                <div class="field-group">
+                  <span class="field-title">Tipo de conta</span>
+                  <div class="segmented">
+                    <button type="button" class="active" data-bill-type="avulsa">Avulsa</button>
+                    <button type="button" data-bill-type="parcelada">Parcelada</button>
+                  </div>
+                  <input id="billType" type="hidden" value="avulsa">
+                </div>
+                <div class="field"><label for="billDesc">Descrição</label><input id="billDesc" name="desc" type="text" maxlength="60" placeholder="IPTU, geladeira, cartão, curso" required></div>
+                <div class="field"><label for="billCategory">Categoria</label><input id="billCategory" name="category" type="text" list="expenseSuggestions" placeholder="Serviço" required></div>
+                <div class="form-row">
+                  <div class="field"><label for="billTotal">Valor total</label><input id="billTotal" name="total" type="text" inputmode="numeric" placeholder="R$ 0,00" data-currency required></div>
+                  <div class="field" id="installmentsField"><label for="billInstallments">Quantas vezes</label><input id="billInstallments" name="installments" type="number" min="2" max="72" value="2"></div>
+                </div>
+                <div class="field"><label for="billFirstDue">Primeiro vencimento</label><input id="billFirstDue" name="firstDue" type="date" required></div>
+                <div class="helper" id="billPreview">Conta avulsa: o valor total entra de uma vez no mês do vencimento.</div>
+                <div class="button-row">
+                  <button class="primary" type="submit" id="billSubmitButton">Salvar conta</button>
+                  <button class="secondary hidden" type="button" id="cancelBillEdit">Cancelar edição</button>
+                </div>
+              </form>
+            </article>
+            <article class="panel">
+              <div class="section-head"><h3>Contas a pagar</h3><span id="billsCount">0 contas</span></div>
+              <div class="empty" id="billsEmpty">As contas cadastradas aparecem aqui com valor mensal, edição e status de quitação.</div>
+              <ul class="list hidden" id="billsList"></ul>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <p class="foot">Salvo somente neste aparelho pelo navegador. Funciona offline em um único arquivo HTML.</p>
+    </div>
+
+    <nav class="nav" aria-label="Navegação principal">
+      <button class='active' type='button' data-tab-btn='dashboard'><i><svg class='icon-svg' viewBox='0 0 24 24' aria-hidden='true'><path d='M4 12h6v8H4zM14 4h6v16h-6zM4 4h6v4H4zM14 12h6'/></svg></i><b>Resumo</b></button>
+      <button type='button' data-tab-btn='movs'><i><svg class='icon-svg' viewBox='0 0 24 24' aria-hidden='true'><path d='M7 7h10M13 3l4 4-4 4M17 17H7M11 13l-4 4 4 4'/></svg></i><b>Movimentos</b></button>
+      <button type='button' data-tab-btn='history'><i><svg class='icon-svg' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='8'/><path d='M12 8v5l3 2'/></svg></i><b>Histórico</b></button>
+      <button type='button' data-tab-btn='goals'><i><svg class='icon-svg' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='7'/><circle cx='12' cy='12' r='2.5'/></svg></i><b>Metas</b></button>
+      <button type='button' data-tab-btn='bills'><i><svg class='icon-svg' viewBox='0 0 24 24' aria-hidden='true'><rect x='4' y='6' width='16' height='12' rx='2'/><path d='M4 10h16'/></svg></i><b>Contas</b></button>
+    </nav>
+  </section>
+
+  <section class="modal hidden" id="profileModal">
+    <div class="modal-backdrop" data-close-profile="true"></div>
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Configurações do perfil</h3>
+        <button class="modal-close" type="button" id="closeProfileButton">x</button>
+      </div>
+
+      <div class="profile-summary">
+        <div class="avatar large">
+          <img id="profileAvatarImage" alt="Foto do perfil" class="hidden">
+          <span class="avatar-fallback" id="profileAvatarFallback">--</span>
+        </div>
+        <div>
+          <strong id="profileDisplayName">Seu nome</strong>
+          <div class="helper" id="profileDisplayLogin">@login</div>
+        </div>
+      </div>
+
+      <form id="profileForm" class="data-form" novalidate>
+        <div class="profile-grid">
+          <div class="field"><label for="profileFirstName">Nome</label><input id="profileFirstName" name="firstName" type="text" required></div>
+          <div class="field"><label for="profileLastName">Sobrenome</label><input id="profileLastName" name="lastName" type="text" required></div>
+        </div>
+        <div class="profile-grid">
+          <div class="field"><label for="profileBirthDate">Data de nascimento</label><input id="profileBirthDate" name="birthDate" type="date" required></div>
+          <div class="field"><label for="profileLogin">Login</label><input id="profileLogin" name="login" type="text" readonly></div>
+        </div>
+        <div class="profile-grid">
+          <div class="field"><label for="profilePassword">Nova senha (opcional)</label><input id="profilePassword" name="password" type="password" placeholder="Digite somente se quiser trocar"></div>
+          <div class="field"><label for="profilePhoto">Trocar foto</label><input id="profilePhoto" name="photo" type="file" accept="image/*"></div>
+        </div>
+        <div class="button-row">
+          <button class="primary" type="submit">Salvar alterações</button>
+          <button class="ghost" type="button" id="removeProfilePhoto">Remover foto</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <datalist id="incomeSuggestions">
+    <option value="Salário"></option>
+    <option value="Comissão"></option>
+    <option value="Freelance"></option>
+    <option value="Venda"></option>
+    <option value="Reembolso"></option>
+    <option value="Extra"></option>
+  </datalist>
+
+  <datalist id="expenseSuggestions">
+    <option value="Moradia"></option>
+    <option value="Alimentação"></option>
+    <option value="Transporte"></option>
+    <option value="Saúde"></option>
+    <option value="Educação"></option>
+    <option value="Lazer"></option>
+    <option value="Serviço"></option>
+    <option value="Assinatura"></option>
+    <option value="Cartão"></option>
+    <option value="Imposto"></option>
+    <option value="Outros"></option>
+  </datalist>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "controle-financeiro-offline-v3";
+      const LEGACY_KEY = "controle-financeiro-offline-v1";
+      let root = loadRoot();
+      let ui = {};
+      let editing = { income: null, expense: null, goal: null, bill: null };
+      let profilePhotoRemoved = false;
+
+      document.addEventListener("DOMContentLoaded", init);
+
+      function init() {
+        cacheUi();
+        bindEvents();
+        mount();
+      }
+
+      function cacheUi() {
+        ui.authScreen = document.getElementById("authScreen");
+        ui.appScreen = document.getElementById("appScreen");
+        ui.authTabs = Array.from(document.querySelectorAll("[data-auth-tab]"));
+        ui.loginForm = document.getElementById("loginForm");
+        ui.registerForm = document.getElementById("registerForm");
+        ui.authHint = document.getElementById("authHint");
+        ui.profileModal = document.getElementById("profileModal");
+        ui.tabs = Array.from(document.querySelectorAll(".tab"));
+        ui.tabButtons = Array.from(document.querySelectorAll("[data-tab-btn]"));
+        ui.quickButtons = Array.from(document.querySelectorAll('[data-quick-tab]'));
+        ui.typeButtons = Array.from(document.querySelectorAll("[data-bill-type]"));
+        ui.alertBox = document.getElementById("alertBox");
+        ui.alertText = document.getElementById("alertText");
+        ui.heroBalance = document.getElementById("heroBalance");
+        ui.heroHint = document.getElementById("heroHint");
+        ui.heroIncome = document.getElementById("heroIncome");
+        ui.heroExpense = document.getElementById("heroExpense");
+        ui.heroReserve = document.getElementById("heroReserve");
+        ui.heroDebt = document.getElementById("heroDebt");
+        ui.monthChip = document.getElementById("monthChip");
+        ui.dashboardPeriod = document.getElementById("dashboardPeriod");
+        ui.dashboardHealth = document.getElementById('dashboardHealth');
+        ui.dashboardSummaryLine = document.getElementById('dashboardSummaryLine');
+        ui.chartIncomeValue = document.getElementById('chartIncomeValue');
+        ui.chartExpenseValue = document.getElementById('chartExpenseValue');
+        ui.chartReserveValue = document.getElementById('chartReserveValue');
+        ui.chartFreeValue = document.getElementById('chartFreeValue');
+        ui.chartIncomeBar = document.getElementById('chartIncomeBar');
+        ui.chartExpenseBar = document.getElementById('chartExpenseBar');
+        ui.chartReserveBar = document.getElementById('chartReserveBar');
+        ui.chartFreeBar = document.getElementById('chartFreeBar');
+        ui.headerUserName = document.getElementById("headerUserName");
+        ui.headerUserLogin = document.getElementById("headerUserLogin");
+        ui.headerAvatarImage = document.getElementById("headerAvatarImage");
+        ui.headerAvatarFallback = document.getElementById("headerAvatarFallback");
+        ui.themeToggle = document.getElementById("themeToggle");
+        ui.openProfileButton = document.getElementById("openProfileButton");
+        ui.closeProfileButton = document.getElementById("closeProfileButton");
+        ui.logoutButton = document.getElementById("logoutButton");
+        ui.dashIncome = document.getElementById("dashIncome");
+        ui.dashIncomeNote = document.getElementById("dashIncomeNote");
+        ui.dashExpense = document.getElementById("dashExpense");
+        ui.dashExpenseNote = document.getElementById("dashExpenseNote");
+        ui.dashReserve = document.getElementById("dashReserve");
+        ui.dashReserveNote = document.getElementById("dashReserveNote");
+        ui.dashDebt = document.getElementById("dashDebt");
+        ui.dashDebtNote = document.getElementById("dashDebtNote");
+        ui.plannerBalance = document.getElementById("plannerBalance");
+        ui.plannerFree = document.getElementById("plannerFree");
+        ui.plannerPaid = document.getElementById("plannerPaid");
+        ui.plannerNextDue = document.getElementById("plannerNextDue");
+        ui.upcomingCount = document.getElementById("upcomingCount");
+        ui.upcomingList = document.getElementById("upcomingList");
+        ui.upcomingEmpty = document.getElementById("upcomingEmpty");
+        ui.incomeForm = document.getElementById("incomeForm");
+        ui.expenseForm = document.getElementById("expenseForm");
+        ui.goalForm = document.getElementById("goalForm");
+        ui.billForm = document.getElementById("billForm");
+        ui.incomeEditId = document.getElementById("incomeEditId");
+        ui.expenseEditId = document.getElementById("expenseEditId");
+        ui.goalEditId = document.getElementById("goalEditId");
+        ui.billEditId = document.getElementById("billEditId");
+        ui.incomeSubmitButton = document.getElementById("incomeSubmitButton");
+        ui.expenseSubmitButton = document.getElementById("expenseSubmitButton");
+        ui.goalSubmitButton = document.getElementById("goalSubmitButton");
+        ui.billSubmitButton = document.getElementById("billSubmitButton");
+        ui.incomePanelTitle = document.getElementById("incomePanelTitle");
+        ui.expensePanelTitle = document.getElementById("expensePanelTitle");
+        ui.goalPanelTitle = document.getElementById("goalPanelTitle");
+        ui.billPanelTitle = document.getElementById("billPanelTitle");
+        ui.cancelIncomeEdit = document.getElementById("cancelIncomeEdit");
+        ui.cancelExpenseEdit = document.getElementById("cancelExpenseEdit");
+        ui.cancelGoalEdit = document.getElementById("cancelGoalEdit");
+        ui.cancelBillEdit = document.getElementById("cancelBillEdit");
+        ui.goalPreview = document.getElementById("goalPreview");
+        ui.billPreview = document.getElementById("billPreview");
+        ui.billType = document.getElementById("billType");
+        ui.installmentsField = document.getElementById("installmentsField");
+        ui.billInstallments = document.getElementById("billInstallments");
+        ui.billTotal = document.getElementById("billTotal");
+        ui.goalTotal = document.getElementById("goalTotal");
+        ui.goalTarget = document.getElementById("goalTarget");
+        ui.incomeList = document.getElementById("incomeList");
+        ui.incomeListEmpty = document.getElementById("incomeListEmpty");
+        ui.incomeListCount = document.getElementById("incomeListCount");
+        ui.expenseList = document.getElementById("expenseList");
+        ui.expenseListEmpty = document.getElementById("expenseListEmpty");
+        ui.expenseListCount = document.getElementById("expenseListCount");
+        ui.historyStart = document.getElementById("historyStart");
+        ui.historyEnd = document.getElementById("historyEnd");
+        ui.historyRangeLabel = document.getElementById("historyRangeLabel");
+        ui.applyHistoryFilter = document.getElementById("applyHistoryFilter");
+        ui.currentMonthFilter = document.getElementById("currentMonthFilter");
+        ui.historyIncomeTotal = document.getElementById("historyIncomeTotal");
+        ui.historyExpenseTotal = document.getElementById("historyExpenseTotal");
+        ui.historyPaymentsTotal = document.getElementById("historyPaymentsTotal");
+        ui.historyBalanceTotal = document.getElementById("historyBalanceTotal");
+        ui.incomeCategoryList = document.getElementById("incomeCategoryList");
+        ui.incomeCategoryEmpty = document.getElementById("incomeCategoryEmpty");
+        ui.incomeCategoryCount = document.getElementById("incomeCategoryCount");
+        ui.expenseCategoryList = document.getElementById("expenseCategoryList");
+        ui.expenseCategoryEmpty = document.getElementById("expenseCategoryEmpty");
+        ui.expenseCategoryCount = document.getElementById("expenseCategoryCount");
+        ui.historyList = document.getElementById("historyList");
+        ui.historyListEmpty = document.getElementById("historyListEmpty");
+        ui.historyListCount = document.getElementById("historyListCount");
+        ui.paymentHistoryList = document.getElementById("paymentHistoryList");
+        ui.paymentHistoryEmpty = document.getElementById("paymentHistoryEmpty");
+        ui.paymentHistoryCount = document.getElementById("paymentHistoryCount");
+        ui.goalsList = document.getElementById("goalsList");
+        ui.goalsEmpty = document.getElementById("goalsEmpty");
+        ui.goalsCount = document.getElementById("goalsCount");
+        ui.billsList = document.getElementById("billsList");
+        ui.billsEmpty = document.getElementById("billsEmpty");
+        ui.billsCount = document.getElementById("billsCount");
+        ui.profileForm = document.getElementById("profileForm");
+        ui.profileFirstName = document.getElementById("profileFirstName");
+        ui.profileLastName = document.getElementById("profileLastName");
+        ui.profileBirthDate = document.getElementById("profileBirthDate");
+        ui.profileLogin = document.getElementById("profileLogin");
+        ui.profilePassword = document.getElementById("profilePassword");
+        ui.profilePhoto = document.getElementById("profilePhoto");
+        ui.removeProfilePhoto = document.getElementById("removeProfilePhoto");
+        ui.profileAvatarImage = document.getElementById("profileAvatarImage");
+        ui.profileAvatarFallback = document.getElementById("profileAvatarFallback");
+        ui.profileDisplayName = document.getElementById("profileDisplayName");
+        ui.profileDisplayLogin = document.getElementById("profileDisplayLogin");
+      }
+
+      function bindEvents() {
+        ui.authTabs.forEach(function (button) {
+          button.addEventListener("click", function () {
+            switchAuthTab(button.dataset.authTab);
+          });
+        });
+
+        ui.loginForm.addEventListener("submit", onLogin);
+        ui.registerForm.addEventListener("submit", onRegister);
+        ui.openProfileButton.addEventListener("click", openProfile);
+        ui.closeProfileButton.addEventListener("click", closeProfile);
+        ui.logoutButton.addEventListener("click", logout);
+        ui.themeToggle.addEventListener("click", toggleTheme);
+        ui.profileForm.addEventListener("submit", onProfileSave);
+        ui.removeProfilePhoto.addEventListener("click", onRemoveProfilePhoto);
+        ui.profilePhoto.addEventListener("change", onProfilePhotoPreview);
+        ui.applyHistoryFilter.addEventListener("click", applyHistoryFilter);
+        ui.currentMonthFilter.addEventListener("click", resetHistoryToCurrentMonth);
+        ui.incomeForm.addEventListener("submit", onSaveIncome);
+        ui.expenseForm.addEventListener("submit", onSaveExpense);
+        ui.goalForm.addEventListener("submit", onSaveGoal);
+        ui.billForm.addEventListener("submit", onSaveBill);
+        ui.cancelIncomeEdit.addEventListener("click", function () { resetIncomeForm(); });
+        ui.cancelExpenseEdit.addEventListener("click", function () { resetExpenseForm(); });
+        ui.cancelGoalEdit.addEventListener("click", function () { resetGoalForm(); });
+        ui.cancelBillEdit.addEventListener("click", function () { resetBillForm(); });
+        ui.incomeList.addEventListener("click", onIncomeListAction);
+        ui.expenseList.addEventListener("click", onExpenseListAction);
+        ui.goalsList.addEventListener("click", onGoalListAction);
+        ui.billsList.addEventListener("click", onBillListAction);
+        ui.typeButtons.forEach(function (button) {
+          button.addEventListener("click", function () { setBillType(button.dataset.billType); });
+        });
+        ui.billInstallments.addEventListener("input", previewBill);
+        ui.billTotal.addEventListener("input", previewBill);
+        ui.goalTotal.addEventListener("input", previewGoal);
+        ui.goalTarget.addEventListener("input", previewGoal);
+        document.querySelectorAll("[data-currency]").forEach(function (input) {
+          input.addEventListener("input", function () { input.value = maskCurrency(input.value); previewGoal(); previewBill(); });
+        });
+        document.querySelectorAll("[data-close-profile]").forEach(function (node) {
+          node.addEventListener("click", closeProfile);
+        });
+        document.getElementById("alertClose").addEventListener("click", hideAlert);
+        ui.tabButtons.forEach(function (button) {
+          button.addEventListener("click", function () { switchTab(button.dataset.tabBtn, true); });
+        });
+        ui.quickButtons.forEach(function (button) {
+          button.addEventListener('click', function () {
+            switchTab(button.dataset.quickTab, true);
+            focusQuickField(button.dataset.quickFocus);
+          });
+        });
+      }
+
+      function mount() {
+        applyTheme(preferredTheme(), false);
+        if (currentUser()) {
+          showApp();
+        } else {
+          showAuth();
+        }
+      }
+
+      function showAuth() {
+        ui.authScreen.classList.remove("hidden");
+        ui.appScreen.classList.add("hidden");
+        ui.profileModal.classList.add("hidden");
+        const hasUsers = root.users.length > 0;
+        switchAuthTab(hasUsers ? "login" : "register");
+        ui.authHint.textContent = hasUsers
+          ? countText(root.users.length, "perfil salvo neste aparelho. Entre com login e senha.", "perfis salvos neste aparelho. Entre com login e senha.")
+          : "Faça o primeiro cadastro para começar a usar o aplicativo.";
+      }
+
+      function showApp() {
+        ensureCurrentUserData();
+        ui.authScreen.classList.add("hidden");
+        ui.appScreen.classList.remove("hidden");
+        applyTheme(preferredTheme(), false);
+        prepareDefaultDates();
+        setBillType(currentData().activeBillType || "avulsa");
+        previewGoal();
+        previewBill();
+        switchTab(currentData().activeTab || "dashboard", false);
+        renderAll();
+      }
+
+      function switchAuthTab(tab) {
+        ui.authTabs.forEach(function (button) {
+          button.classList.toggle("active", button.dataset.authTab === tab);
+        });
+        ui.loginForm.classList.toggle("hidden", tab !== "login");
+        ui.registerForm.classList.toggle("hidden", tab !== "register");
+      }
+
+      function currentUser() {
+        return root.users.find(function (user) { return user.id === root.currentUserId; }) || null;
+      }
+
+      function currentData() {
+        const user = currentUser();
+        return user ? user.data : null;
+      }
+
+      function preferredTheme() {
+        const user = currentUser();
+        if (user && user.preferences && user.preferences.theme) return user.preferences.theme;
+        return root.theme || "light";
+      }
+
+      function applyTheme(theme, persistTheme) {
+        const next = theme === "dark" ? "dark" : "light";
+        document.body.dataset.theme = next;
+        ui.themeToggle.textContent = "Tema: " + (next === "dark" ? "escuro" : "claro");
+        if (persistTheme !== false) {
+          root.theme = next;
+          const user = currentUser();
+          if (user) user.preferences.theme = next;
+          persistRoot();
+        }
+      }
+
+      function toggleTheme() {
+        applyTheme(preferredTheme() === "dark" ? "light" : "dark", true);
+      }
+
+      async function onRegister(event) {
+        event.preventDefault();
+        const firstName = ui.registerForm.firstName.value.trim();
+        const lastName = ui.registerForm.lastName.value.trim();
+        const login = ui.registerForm.login.value.trim();
+        const password = ui.registerForm.password.value;
+        const birthDate = ui.registerForm.birthDate.value;
+        const photoFile = ui.registerForm.photo.files[0] || null;
+
+        if (!firstName || !lastName || !login || !password || !birthDate) {
+          ui.authHint.textContent = 'Preencha nome, sobrenome, login, senha e data de nascimento.';
+          return;
+        }
+
+        if (findUserByLogin(login)) {
+          ui.authHint.textContent = 'Este login já existe. Escolha outro login.';
+          return;
+        }
+
+        const photo = photoFile ? await fileToDataUrl(photoFile) : "";
+        const user = {
+          id: uid("user"),
+          login: login,
+          password: password,
+          profile: { firstName: firstName, lastName: lastName, birthDate: birthDate, photo: photo },
+          preferences: { theme: root.theme || "light" },
+          data: root.users.length === 0 && root.legacyData ? migrateLegacyData(root.legacyData) : createEmptyUserData()
+        };
+
+        root.users.push(user);
+        root.currentUserId = user.id;
+        root.legacyData = null;
+        persistRoot();
+        ui.registerForm.reset();
+        show("Cadastro criado com sucesso. Você já entrou no aplicativo.", "success");
+        showApp();
+      }
+
+      function onLogin(event) {
+        event.preventDefault();
+        const login = ui.loginForm.login.value.trim();
+        const password = ui.loginForm.password.value;
+        const user = findUserByLogin(login);
+
+        if (!user || user.password !== password) {
+          ui.authHint.textContent = 'Login ou senha incorretos.';
+          return;
+        }
+
+        root.currentUserId = user.id;
+        persistRoot();
+        ui.loginForm.reset();
+        show("Login efetuado com sucesso.", "success");
+        showApp();
+      }
+
+      function logout() {
+        root.currentUserId = null;
+        persistRoot();
+        showAuth();
+      }
+
+      function openProfile() {
+        const user = currentUser();
+        if (!user) return;
+        profilePhotoRemoved = false;
+        ui.profileFirstName.value = user.profile.firstName;
+        ui.profileLastName.value = user.profile.lastName;
+        ui.profileBirthDate.value = user.profile.birthDate;
+        ui.profileLogin.value = user.login;
+        ui.profilePassword.value = "";
+        ui.profilePhoto.value = "";
+        updateProfilePreview(user.profile.photo, fullName(user), "@" + user.login, initials(user.profile.firstName, user.profile.lastName));
+        ui.profileModal.classList.remove("hidden");
+      }
+
+      function closeProfile() {
+        ui.profileModal.classList.add("hidden");
+      }
+
+      async function onProfileSave(event) {
+        event.preventDefault();
+        const user = currentUser();
+        if (!user) return;
+        const firstName = ui.profileFirstName.value.trim();
+        const lastName = ui.profileLastName.value.trim();
+        const birthDate = ui.profileBirthDate.value;
+        const newPassword = ui.profilePassword.value;
+        const photoFile = ui.profilePhoto.files[0] || null;
+
+        if (!firstName || !lastName || !birthDate) {
+          return show("Preencha nome, sobrenome e data de nascimento no perfil.", "warning");
+        }
+
+        let photo = user.profile.photo || "";
+        if (profilePhotoRemoved) photo = "";
+        if (photoFile) photo = await fileToDataUrl(photoFile);
+
+        user.profile.firstName = firstName;
+        user.profile.lastName = lastName;
+        user.profile.birthDate = birthDate;
+        user.profile.photo = photo;
+        if (newPassword) user.password = newPassword;
+
+        persistRoot();
+        renderHeader();
+        closeProfile();
+        show("Perfil atualizado com sucesso.", "success");
+      }
+
+      function onRemoveProfilePhoto() {
+        profilePhotoRemoved = true;
+        ui.profilePhoto.value = "";
+        updateProfilePreview("", ui.profileFirstName.value + " " + ui.profileLastName.value, "@" + ui.profileLogin.value, initials(ui.profileFirstName.value, ui.profileLastName.value));
+      }
+
+      function onProfilePhotoPreview() {
+        const file = ui.profilePhoto.files[0];
+        if (!file) return;
+        profilePhotoRemoved = false;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          updateProfilePreview(e.target.result, ui.profileFirstName.value + " " + ui.profileLastName.value, "@" + ui.profileLogin.value, initials(ui.profileFirstName.value, ui.profileLastName.value));
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function onSaveIncome(event) {
+        event.preventDefault();
+        const data = currentData();
+        if (!data) return;
+        const record = {
+          desc: ui.incomeForm.desc.value.trim(),
+          category: ui.incomeForm.category.value.trim() || "Outros",
+          valor: parseCurrency(ui.incomeForm.valor.value),
+          data: ui.incomeForm.data.value
+        };
+        if (!record.desc || record.valor <= 0 || !record.data) return show("Preencha descrição, categoria, valor e data da receita.", "warning");
+        if (editing.income) {
+          data.incomes = data.incomes.map(function (item) {
+            return item.id === editing.income ? Object.assign({}, item, record, { updatedAt: nowIso() }) : item;
+          });
+          show("Receita atualizada com sucesso.", "success");
+        } else {
+          data.incomes.unshift(Object.assign({ id: uid("inc"), createdAt: nowIso(), updatedAt: nowIso() }, record));
+          show("Receita adicionada com sucesso.", "success");
+        }
+        persistRoot();
+        resetIncomeForm();
+        renderAll();
+      }
+
+      function onSaveExpense(event) {
+        event.preventDefault();
+        const data = currentData();
+        if (!data) return;
+        const record = {
+          desc: ui.expenseForm.desc.value.trim(),
+          category: ui.expenseForm.category.value.trim() || "Outros",
+          valor: parseCurrency(ui.expenseForm.valor.value),
+          due: ui.expenseForm.due.value
+        };
+        if (!record.desc || record.valor <= 0 || !record.due) return show("Preencha descrição, categoria, valor e vencimento da despesa.", "warning");
+        if (editing.expense) {
+          data.expenses = data.expenses.map(function (item) {
+            return item.id === editing.expense ? Object.assign({}, item, record, { updatedAt: nowIso() }) : item;
+          });
+          show("Despesa atualizada com sucesso.", "success");
+        } else {
+          data.expenses.unshift(Object.assign({ id: uid("exp"), status: "pendente", paidAt: "", createdAt: nowIso(), updatedAt: nowIso() }, record));
+          const monthSummary = monthlySummary();
+          show("Despesa adicionada. Saldo projetado atual: " + brl(monthSummary.balance) + ".", monthSummary.balance < 0 ? "danger" : "warning");
+        }
+        persistRoot();
+        resetExpenseForm();
+        renderAll();
+      }
+
+      function onSaveGoal(event) {
+        event.preventDefault();
+        const data = currentData();
+        if (!data) return;
+        const record = {
+          nome: ui.goalForm.nome.value.trim(),
+          total: parseCurrency(ui.goalForm.total.value),
+          target: ui.goalForm.target.value
+        };
+        if (!record.nome || record.total <= 0 || !record.target) return show("Preencha objetivo, valor e data alvo da meta.", "warning");
+        if (editing.goal) {
+          data.goals = data.goals.map(function (item) {
+            return item.id === editing.goal ? Object.assign({}, item, record, { updatedAt: nowIso() }) : item;
+          });
+          show("Meta atualizada com sucesso.", "success");
+        } else {
+          data.goals.unshift(Object.assign({ id: uid("goal"), createdAt: nowIso(), updatedAt: nowIso() }, record));
+          show("Meta salva com sucesso.", "success");
+        }
+        persistRoot();
+        resetGoalForm();
+        renderAll();
+      }
+
+      function onSaveBill(event) {
+        event.preventDefault();
+        const data = currentData();
+        if (!data) return;
+        const tipo = ui.billType.value;
+        const total = parseCurrency(ui.billForm.total.value);
+        const installments = tipo === "parcelada" ? Math.max(2, parseInt(ui.billForm.installments.value || "2", 10)) : 1;
+        const record = {
+          desc: ui.billForm.desc.value.trim(),
+          category: ui.billForm.category.value.trim() || "Outros",
+          tipo: tipo,
+          total: total,
+          installments: installments,
+          monthly: tipo === "parcelada" ? total / installments : total,
+          firstDue: ui.billForm.firstDue.value
+        };
+        if (!record.desc || record.total <= 0 || !record.firstDue) return show("Preencha descrição, categoria, valor total e primeiro vencimento da conta.", "warning");
+        if (editing.bill) {
+          data.bills = data.bills.map(function (item) {
+            return item.id === editing.bill ? Object.assign({}, item, record, { updatedAt: nowIso() }) : item;
+          });
+          show("Conta atualizada com sucesso.", "success");
+        } else {
+          data.bills.unshift(Object.assign({ id: uid("bill"), status: "pendente", paidAt: "", createdAt: nowIso(), updatedAt: nowIso() }, record));
+          show("Conta salva com sucesso.", "success");
+        }
+        persistRoot();
+        resetBillForm();
+        renderAll();
+      }
+
+      function onIncomeListAction(event) {
+        const button = event.target.closest("button[data-action]");
+        if (!button) return;
+        const data = currentData();
+        const id = button.dataset.id;
+        if (button.dataset.action === "edit-income") return editIncome(id);
+        if (button.dataset.action === "delete-income") {
+          data.incomes = data.incomes.filter(function (item) { return item.id !== id; });
+          persistRoot();
+          renderAll();
+          show("Receita removida.", "success");
+        }
+      }
+
+      function onExpenseListAction(event) {
+        const button = event.target.closest("button[data-action]");
+        if (!button) return;
+        const data = currentData();
+        const id = button.dataset.id;
+        if (button.dataset.action === "edit-expense") return editExpense(id);
+        if (button.dataset.action === "delete-expense") {
+          data.expenses = data.expenses.filter(function (item) { return item.id !== id; });
+          persistRoot(); renderAll(); show("Despesa removida.", "success");
+          return;
+        }
+        if (button.dataset.action === "toggle-expense") {
+          data.expenses = data.expenses.map(function (item) {
+            if (item.id !== id) return item;
+            const paid = item.status !== "paga";
+            return Object.assign({}, item, { status: paid ? "paga" : "pendente", paidAt: paid ? inputDate(new Date()) : "", updatedAt: nowIso() });
+          });
+          persistRoot(); renderAll();
+          show("Status de pagamento da despesa atualizado.", "success");
+        }
+      }
+
+      function onGoalListAction(event) {
+        const button = event.target.closest("button[data-action]");
+        if (!button) return;
+        const data = currentData();
+        const id = button.dataset.id;
+        if (button.dataset.action === "edit-goal") return editGoal(id);
+        if (button.dataset.action === "delete-goal") {
+          data.goals = data.goals.filter(function (item) { return item.id !== id; });
+          persistRoot(); renderAll(); show("Meta removida.", "success");
+        }
+      }
+
+      function onBillListAction(event) {
+        const button = event.target.closest("button[data-action]");
+        if (!button) return;
+        const data = currentData();
+        const id = button.dataset.id;
+        if (button.dataset.action === "edit-bill") return editBill(id);
+        if (button.dataset.action === "delete-bill") {
+          data.bills = data.bills.filter(function (item) { return item.id !== id; });
+          persistRoot(); renderAll(); show("Conta removida.", "success");
+          return;
+        }
+        if (button.dataset.action === "toggle-bill") {
+          data.bills = data.bills.map(function (item) {
+            if (item.id !== id) return item;
+            const quitada = item.status !== "quitada";
+            return Object.assign({}, item, { status: quitada ? "quitada" : "pendente", paidAt: quitada ? inputDate(new Date()) : "", updatedAt: nowIso() });
+          });
+          persistRoot(); renderAll(); show("Status da conta atualizado.", "success");
+        }
+      }
+
+      function editIncome(id) {
+        const item = currentData().incomes.find(function (record) { return record.id === id; });
+        if (!item) return;
+        editing.income = id;
+        ui.incomeEditId.value = id;
+        ui.incomePanelTitle.textContent = "Editar receita";
+        ui.incomeSubmitButton.textContent = "Atualizar receita";
+        ui.cancelIncomeEdit.classList.remove("hidden");
+        ui.incomeForm.desc.value = item.desc;
+        ui.incomeForm.category.value = item.category || "";
+        ui.incomeForm.valor.value = brl(item.valor);
+        ui.incomeForm.data.value = item.data;
+        switchTab("movs", true);
+      }
+
+      function editExpense(id) {
+        const item = currentData().expenses.find(function (record) { return record.id === id; });
+        if (!item) return;
+        editing.expense = id;
+        ui.expenseEditId.value = id;
+        ui.expensePanelTitle.textContent = "Editar despesa";
+        ui.expenseSubmitButton.textContent = "Atualizar despesa";
+        ui.cancelExpenseEdit.classList.remove("hidden");
+        ui.expenseForm.desc.value = item.desc;
+        ui.expenseForm.category.value = item.category || "";
+        ui.expenseForm.valor.value = brl(item.valor);
+        ui.expenseForm.due.value = item.due;
+        switchTab("movs", true);
+      }
+
+      function editGoal(id) {
+        const item = currentData().goals.find(function (record) { return record.id === id; });
+        if (!item) return;
+        editing.goal = id;
+        ui.goalEditId.value = id;
+        ui.goalPanelTitle.textContent = "Editar meta";
+        ui.goalSubmitButton.textContent = "Atualizar meta";
+        ui.cancelGoalEdit.classList.remove("hidden");
+        ui.goalForm.nome.value = item.nome;
+        ui.goalForm.total.value = brl(item.total);
+        ui.goalForm.target.value = item.target;
+        previewGoal();
+        switchTab("goals", true);
+      }
+
+      function editBill(id) {
+        const item = currentData().bills.find(function (record) { return record.id === id; });
+        if (!item) return;
+        editing.bill = id;
+        ui.billEditId.value = id;
+        ui.billPanelTitle.textContent = "Editar conta";
+        ui.billSubmitButton.textContent = "Atualizar conta";
+        ui.cancelBillEdit.classList.remove("hidden");
+        setBillType(item.tipo);
+        ui.billForm.desc.value = item.desc;
+        ui.billForm.category.value = item.category || "";
+        ui.billForm.total.value = brl(item.total);
+        ui.billForm.installments.value = item.installments || 2;
+        ui.billForm.firstDue.value = item.firstDue;
+        previewBill();
+        switchTab("bills", true);
+      }
+
+      function resetIncomeForm() {
+        editing.income = null;
+        ui.incomeEditId.value = "";
+        ui.incomePanelTitle.textContent = "Nova receita";
+        ui.incomeSubmitButton.textContent = "Salvar receita";
+        ui.cancelIncomeEdit.classList.add("hidden");
+        ui.incomeForm.reset();
+        ui.incomeForm.data.value = inputDate(new Date());
+      }
+
+      function resetExpenseForm() {
+        editing.expense = null;
+        ui.expenseEditId.value = "";
+        ui.expensePanelTitle.textContent = "Nova despesa";
+        ui.expenseSubmitButton.textContent = "Salvar despesa";
+        ui.cancelExpenseEdit.classList.add("hidden");
+        ui.expenseForm.reset();
+        ui.expenseForm.due.value = inputDate(new Date());
+      }
+
+      function resetGoalForm() {
+        editing.goal = null;
+        ui.goalEditId.value = "";
+        ui.goalPanelTitle.textContent = "Nova meta";
+        ui.goalSubmitButton.textContent = "Salvar meta";
+        ui.cancelGoalEdit.classList.add("hidden");
+        ui.goalForm.reset();
+        ui.goalForm.target.value = inputDate(addMonths(new Date(), 6));
+        previewGoal();
+      }
+
+      function resetBillForm() {
+        editing.bill = null;
+        ui.billEditId.value = "";
+        ui.billPanelTitle.textContent = "Nova conta";
+        ui.billSubmitButton.textContent = "Salvar conta";
+        ui.cancelBillEdit.classList.add("hidden");
+        ui.billForm.reset();
+        setBillType("avulsa");
+        ui.billForm.firstDue.value = inputDate(new Date());
+        previewBill();
+      }
+
+      function renderAll() {
+        ensureCurrentUserData();
+        renderHeader();
+        renderDashboard();
+        renderIncomeList();
+        renderExpenseList();
+        renderGoals();
+        renderBills();
+        renderHistory();
+        persistRoot();
+      }
+
+      function renderHeader() {
+        const user = currentUser();
+        const summary = monthlySummary();
+        const reserve = goalReserve();
+        const debt = pendingDebt();
+        const name = fullName(user);
+        const initialsText = initials(user.profile.firstName, user.profile.lastName);
+        ui.headerUserName.textContent = name;
+        ui.headerUserLogin.textContent = "@" + user.login;
+        ui.monthChip.textContent = monthLabel(new Date());
+        ui.heroBalance.textContent = brl(summary.balance);
+        ui.heroBalance.classList.toggle("negative", summary.balance < 0);
+        ui.heroHint.textContent = summary.balance - reserve < 0
+          ? "Seu saldo livre após as metas está apertado. Reveja as despesas e as contas a pagar."
+          : "Continue lançando seus valores para acompanhar o saldo do mês.";
+        ui.heroIncome.textContent = brl(summary.income);
+        ui.heroExpense.textContent = brl(summary.expense);
+        ui.heroReserve.textContent = brl(reserve);
+        ui.heroDebt.textContent = brl(debt);
+        updateAvatar(ui.headerAvatarImage, ui.headerAvatarFallback, user.profile.photo, initialsText);
+        applyTheme(preferredTheme(), false);
+      }
+
+      function renderDashboard() {
+        const summary = monthlySummary();
+        const reserve = goalReserve();
+        const debt = pendingDebt();
+        const upcoming = upcomingItems();
+        const range = currentMonthRange();
+        const paidThisMonth = paymentsInRange(range.start, range.end).reduce(function (sum, item) { return sum + item.amount; }, 0);
+        const freeBalance = summary.balance - reserve;
+        const chartMax = Math.max(summary.income, summary.expense, reserve, Math.abs(freeBalance), 1);
+        ui.dashboardPeriod.textContent = 'Resumo de ' + monthLabel(new Date());
+        ui.dashIncome.textContent = brl(summary.income);
+        ui.dashIncomeNote.textContent = currentData().incomes.length ? countText(currentData().incomes.length, 'receita cadastrada.', 'receitas cadastradas.') : 'Nenhuma receita cadastrada ainda.';
+        ui.dashExpense.textContent = brl(summary.expense);
+        ui.dashExpenseNote.textContent = summary.bills > 0 ? 'Inclui ' + brl(summary.bills) + ' em contas previstas neste mês.' : 'Nenhuma conta avulsa ou parcelada prevista neste mês.';
+        ui.dashReserve.textContent = brl(reserve);
+        ui.dashReserveNote.textContent = currentData().goals.length ? countText(currentData().goals.length, 'meta ativa.', 'metas ativas.') : 'Cadastre metas para calcular a reserva mensal.';
+        ui.dashDebt.textContent = brl(debt);
+        ui.dashDebtNote.textContent = debt > 0 ? 'Contas avulsas e parceladas ainda em aberto.' : 'Nenhuma dívida em aberto no momento.';
+        ui.plannerBalance.textContent = brl(summary.balance);
+        ui.plannerFree.textContent = brl(freeBalance);
+        ui.plannerPaid.textContent = brl(paidThisMonth);
+        ui.plannerNextDue.textContent = upcoming.length ? dateText(upcoming[0].date) : 'Sem pendências';
+        setDashboardBar(ui.chartIncomeBar, ui.chartIncomeValue, summary.income, chartMax, 'income');
+        setDashboardBar(ui.chartExpenseBar, ui.chartExpenseValue, summary.expense, chartMax, 'expense');
+        setDashboardBar(ui.chartReserveBar, ui.chartReserveValue, reserve, chartMax, 'reserve');
+        setDashboardBar(ui.chartFreeBar, ui.chartFreeValue, freeBalance, chartMax, 'free');
+        setDashboardHealth(freeBalance, debt, upcoming.length, summary);
+        ui.dashboardSummaryLine.textContent = buildDashboardSummary(freeBalance, reserve, upcoming);
+        drawList(ui.upcomingList, ui.upcomingEmpty, ui.upcomingCount, upcoming, renderUpcomingItem, 'item', 'itens');
+      }
+
+      function setDashboardBar(barNode, valueNode, value, max, tone) {
+        if (!barNode || !valueNode) return;
+        const safeMax = Math.max(max || 0, 1);
+        const width = Math.min((Math.abs(value) / safeMax) * 100, 100);
+        valueNode.textContent = brl(value);
+        barNode.className = 'chart-fill ' + tone + (value < 0 ? ' negative' : '');
+        barNode.style.width = width.toFixed(1) + '%';
+      }
+
+      function setDashboardHealth(freeBalance, debt, upcomingCount, summary) {
+        if (!ui.dashboardHealth) return;
+        let tone = 'neutral';
+        let label = 'Em análise';
+        if (summary.income === 0 && summary.expense === 0 && debt === 0) {
+          tone = 'neutral';
+          label = 'Comece pelo cadastro';
+        } else if (freeBalance < 0) {
+          tone = 'danger';
+          label = 'Saldo apertado';
+        } else if (debt > 0 || upcomingCount >= 3) {
+          tone = 'warning';
+          label = 'Atenção ao fluxo';
+        } else {
+          tone = 'good';
+          label = 'Mês equilibrado';
+        }
+        ui.dashboardHealth.className = 'status-pill ' + tone;
+        ui.dashboardHealth.textContent = label;
+      }
+
+      function buildDashboardSummary(freeBalance, reserve, upcoming) {
+        if (!upcoming.length && reserve <= 0) {
+          return 'Cadastre receitas, despesas e metas para acompanhar melhor o seu ritmo financeiro.';
+        }
+        if (freeBalance < 0) {
+          return 'O saldo livre está negativo. Vale revisar despesas e próximos vencimentos antes de assumir novas contas.';
+        }
+        if (upcoming.length) {
+          return 'Próximo compromisso em ' + dateText(upcoming[0].date) + '. Mantendo ' + brl(reserve) + ' por mês nas metas, seu planejamento segue em ordem.';
+        }
+        return 'Seu mês está sem vencimentos próximos. Aproveite para reforçar a reserva de ' + brl(reserve) + ' para as metas.';
+      }
+
+      function focusQuickField(fieldId) {
+        if (!fieldId) return;
+        window.requestAnimationFrame(function () {
+          const field = document.getElementById(fieldId);
+          if (field) field.focus();
+        });
+      }
+      function renderIncomeList() {
+        const items = currentData().incomes.slice().sort(function (a, b) { return parseDate(b.data) - parseDate(a.data); });
+        drawList(ui.incomeList, ui.incomeListEmpty, ui.incomeListCount, items, renderIncomeItem, "item", "itens");
+      }
+
+      function renderExpenseList() {
+        const items = currentData().expenses.slice().sort(function (a, b) { return parseDate(a.due) - parseDate(b.due); });
+        drawList(ui.expenseList, ui.expenseListEmpty, ui.expenseListCount, items, renderExpenseItem, "item", "itens");
+      }
+
+      function renderGoals() {
+        const items = currentData().goals.slice().sort(function (a, b) { return parseDate(a.target) - parseDate(b.target); });
+        drawList(ui.goalsList, ui.goalsEmpty, ui.goalsCount, items, renderGoalItem, "meta", "metas");
+      }
+
+      function renderBills() {
+        const items = currentData().bills.slice().sort(function (a, b) { return parseDate(a.firstDue) - parseDate(b.firstDue); });
+        drawList(ui.billsList, ui.billsEmpty, ui.billsCount, items, renderBillItem, "conta", "contas");
+      }
+
+      function renderHistory() {
+        const filters = currentData().filters;
+        ui.historyStart.value = filters.start;
+        ui.historyEnd.value = filters.end;
+        ui.historyRangeLabel.textContent = dateText(filters.start) + " até " + dateText(filters.end);
+        const incomes = currentData().incomes.filter(function (item) { return inRange(item.data, filters.start, filters.end); });
+        const expenses = currentData().expenses.filter(function (item) { return inRange(item.due, filters.start, filters.end); });
+        const billEntries = billEntriesInRange(filters.start, filters.end);
+        const payments = paymentsInRange(filters.start, filters.end);
+        const expenseRecords = expenses.map(function (item) {
+          return { type: "expense", title: item.desc, subtitle: "Despesa manual • " + (item.category || "Outros"), amount: item.valor, date: item.due, status: item.status || "pendente" };
+        }).concat(billEntries.map(function (entry) {
+          return { type: "bill", title: entry.desc, subtitle: entry.label + " • " + (entry.category || "Outros"), amount: entry.amount, date: entry.date, status: "prevista" };
+        }));
+        const combined = incomes.map(function (item) {
+          return { type: "income", title: item.desc, subtitle: "Receita • " + (item.category || "Outros"), amount: item.valor, date: item.data };
+        }).concat(expenseRecords).sort(function (a, b) { return parseDate(b.date) - parseDate(a.date); });
+
+        const incomeTotal = incomes.reduce(function (sum, item) { return sum + item.valor; }, 0);
+        const expenseTotal = expenseRecords.reduce(function (sum, item) { return sum + item.amount; }, 0);
+        const paymentTotal = payments.reduce(function (sum, item) { return sum + item.amount; }, 0);
+        ui.historyIncomeTotal.textContent = brl(incomeTotal);
+        ui.historyExpenseTotal.textContent = brl(expenseTotal);
+        ui.historyPaymentsTotal.textContent = brl(paymentTotal);
+        ui.historyBalanceTotal.textContent = brl(incomeTotal - expenseTotal);
+
+        renderCategoryList(ui.incomeCategoryList, ui.incomeCategoryEmpty, ui.incomeCategoryCount, groupTotals(incomes, function (item) { return item.category || "Outros"; }, function (item) { return item.valor; }));
+        renderCategoryList(ui.expenseCategoryList, ui.expenseCategoryEmpty, ui.expenseCategoryCount, groupTotals(expenseRecords, function (item) { return extractCategoryFromSubtitle(item.subtitle); }, function (item) { return item.amount; }));
+        drawList(ui.historyList, ui.historyListEmpty, ui.historyListCount, combined, renderHistoryItem, "item", "itens");
+        drawList(ui.paymentHistoryList, ui.paymentHistoryEmpty, ui.paymentHistoryCount, payments, renderPaymentItem, "item", "itens");
+      }
+
+      function renderUpcomingItem(item) {
+        const late = isOverdue(item.date);
+        return '<li class="item">' +
+          '<div class="row-main"><div><strong>' + esc(item.title) + '</strong><span>' + esc(item.subtitle) + '</span></div><div class="amount out">' + brl(item.amount) + '</div></div>' +
+          '<div class="tags"><span class="tag ' + (late ? 'due' : 'pending') + '">' + (late ? 'Vencido' : 'Vence em ' + dateText(item.date)) + '</span><span class="tag info">' + esc(item.kind) + '</span></div>' +
+        '</li>';
+      }
+
+      function renderIncomeItem(item) {
+        return '<li class="item">' +
+          '<div class="row-main"><div><strong>' + esc(item.desc) + '</strong><span>' + esc(item.category || 'Outros') + ' • recebida em ' + dateText(item.data) + '</span></div><div class="amount in">+ ' + brl(item.valor) + '</div></div>' +
+          '<div class="item-actions"><button type="button" data-action="edit-income" data-id="' + item.id + '">Editar</button><button type="button" class="danger-action" data-action="delete-income" data-id="' + item.id + '">Excluir</button></div>' +
+        '</li>';
+      }
+
+      function renderExpenseItem(item) {
+        const paid = item.status === "paga";
+        return '<li class="item">' +
+          '<div class="row-main"><div><strong>' + esc(item.desc) + '</strong><span>' + esc(item.category || 'Outros') + ' • vence em ' + dateText(item.due) + '</span></div><div class="amount out">- ' + brl(item.valor) + '</div></div>' +
+          '<div class="tags"><span class="tag ' + (paid ? 'done' : isOverdue(item.due) ? 'due' : 'pending') + '">' + (paid ? 'Paga em ' + dateText(item.paidAt) : 'Pendente') + '</span></div>' +
+          '<div class="item-actions"><button type="button" data-action="edit-expense" data-id="' + item.id + '">Editar</button><button type="button" data-action="toggle-expense" data-id="' + item.id + '">' + (paid ? 'Marcar como pendente' : 'Marcar como paga') + '</button><button type="button" class="danger-action" data-action="delete-expense" data-id="' + item.id + '">Excluir</button></div>' +
+        '</li>';
+      }
+
+      function renderGoalItem(item) {
+        return '<li class="item">' +
+          '<div class="row-main"><div><strong>' + esc(item.nome) + '</strong><span>Meta para ' + dateText(item.target) + ' • ' + countText(monthsLeft(item.target), 'mês restante', 'meses restantes') + '</span></div><div class="amount neutral">' + brl(item.total) + '</div></div>' +
+          '<div class="tags"><span class="tag info">Guardar ' + brl(goalMonthly(item.total, item.target)) + ' por mês</span></div>' +
+          '<div class="item-actions"><button type="button" data-action="edit-goal" data-id="' + item.id + '">Editar</button><button type="button" class="danger-action" data-action="delete-goal" data-id="' + item.id + '">Excluir</button></div>' +
+        '</li>';
+      }
+
+      function renderBillItem(item) {
+        const quitada = item.status === "quitada";
+        const subtitle = item.tipo === "parcelada"
+          ? item.installments + 'x de ' + brl(item.monthly) + ' • ' + (item.category || 'Outros')
+          : 'Conta avulsa • ' + (item.category || 'Outros');
+        return '<li class="item">' +
+          '<div class="row-main"><div><strong>' + esc(item.desc) + '</strong><span>' + esc(subtitle) + ' • primeiro vencimento ' + dateText(item.firstDue) + '</span></div><div class="amount neutral">' + brl(item.tipo === 'parcelada' ? item.monthly : item.total) + '</div></div>' +
+          '<div class="tags"><span class="tag ' + (quitada ? 'done' : isOverdue(nextBillDate(item)) ? 'due' : 'pending') + '">' + (quitada ? 'Quitada em ' + dateText(item.paidAt) : 'Ativa') + '</span><span class="tag info">Restante: ' + brl(remainingBill(item)) + '</span></div>' +
+          '<div class="item-actions"><button type="button" data-action="edit-bill" data-id="' + item.id + '">Editar</button><button type="button" data-action="toggle-bill" data-id="' + item.id + '">' + (quitada ? 'Reabrir conta' : 'Marcar como quitada') + '</button><button type="button" class="danger-action" data-action="delete-bill" data-id="' + item.id + '">Excluir</button></div>' +
+        '</li>';
+      }
+
+      function renderHistoryItem(item) {
+        const income = item.type === "income";
+        return '<li class="item">' +
+          '<div class="row-main"><div><strong>' + esc(item.title) + '</strong><span>' + esc(item.subtitle) + ' • ' + dateText(item.date) + '</span></div><div class="amount ' + (income ? 'in' : 'out') + '">' + (income ? '+ ' : '- ') + brl(item.amount) + '</div></div>' +
+          '<div class="tags"><span class="tag info">' + (income ? 'Receita' : item.type === 'bill' ? 'Parcela ou conta' : 'Despesa') + '</span>' + (item.status ? '<span class="tag ' + (item.status === 'paga' ? 'done' : 'pending') + '">' + esc(item.status) + '</span>' : '') + '</div>' +
+        '</li>';
+      }
+
+      function renderPaymentItem(item) {
+        return '<li class="item">' +
+          '<div class="row-main"><div><strong>' + esc(item.title) + '</strong><span>' + esc(item.subtitle) + ' • pago em ' + dateText(item.date) + '</span></div><div class="amount out">' + brl(item.amount) + '</div></div>' +
+          '<div class="tags"><span class="tag done">Pagamento registrado</span></div>' +
+        '</li>';
+      }
+
+      function drawList(listNode, emptyNode, countNode, items, renderer, singularLabel, pluralLabel) {
+        countNode.textContent = countText(items.length, singularLabel, pluralLabel);
+        emptyNode.classList.toggle("hidden", items.length > 0);
+        listNode.classList.toggle("hidden", items.length === 0);
+        listNode.innerHTML = items.map(renderer).join("");
+      }
+
+      function renderCategoryList(listNode, emptyNode, countNode, entries) {
+        countNode.textContent = countText(entries.length, "categoria", "categorias");
+        emptyNode.classList.toggle("hidden", entries.length > 0);
+        listNode.classList.toggle("hidden", entries.length === 0);
+        listNode.innerHTML = entries.map(function (entry) {
+          return '<li class="category-item"><div><strong>' + esc(entry.label) + '</strong><span>Total no período</span></div><strong>' + brl(entry.total) + '</strong></li>';
+        }).join("");
+      }
+
+      function monthlySummary() {
+        const data = currentData();
+        const range = currentMonthRange();
+        const income = data.incomes.filter(function (item) { return inRange(item.data, range.start, range.end); }).reduce(function (sum, item) { return sum + item.valor; }, 0);
+        const expenses = data.expenses.filter(function (item) { return inRange(item.due, range.start, range.end); }).reduce(function (sum, item) { return sum + item.valor; }, 0);
+        const bills = billEntriesInRange(range.start, range.end).reduce(function (sum, item) { return sum + item.amount; }, 0);
+        return { income: income, expenses: expenses, bills: bills, expense: expenses + bills, balance: income - expenses - bills };
+      }
+
+      function paymentsInRange(start, end) {
+        const expensePayments = currentData().expenses.filter(function (item) {
+          return item.status === "paga" && item.paidAt && inRange(item.paidAt, start, end);
+        }).map(function (item) {
+          return { title: item.desc, subtitle: "Despesa • " + (item.category || "Outros"), amount: item.valor, date: item.paidAt };
+        });
+        const billPayments = currentData().bills.filter(function (item) {
+          return item.status === "quitada" && item.paidAt && inRange(item.paidAt, start, end);
+        }).map(function (item) {
+          return { title: item.desc, subtitle: "Dívida ou conta • " + (item.category || "Outros"), amount: item.total, date: item.paidAt };
+        });
+        return expensePayments.concat(billPayments).sort(function (a, b) { return parseDate(b.date) - parseDate(a.date); });
+      }
+
+      function billEntriesInRange(start, end) {
+        return currentData().bills.reduce(function (all, bill) {
+          return all.concat(expandBillEntries(bill, start, end));
+        }, []);
+      }
+
+      function expandBillEntries(bill, start, end) {
+        const result = [];
+        const firstDate = parseDate(bill.firstDue);
+        const startDate = parseDate(start);
+        const endDate = parseDate(end);
+        if (!firstDate || !startDate || !endDate) return result;
+        if (bill.tipo === "avulsa") {
+          if (firstDate >= startDate && firstDate <= endDate) result.push({ desc: bill.desc, category: bill.category || "Outros", amount: bill.total, date: bill.firstDue, label: "Conta avulsa" });
+          return result;
+        }
+        for (let index = 0; index < (bill.installments || 1); index += 1) {
+          const installmentDate = addMonths(firstDate, index);
+          if (installmentDate < startDate || installmentDate > endDate) continue;
+          result.push({ desc: bill.desc, category: bill.category || "Outros", amount: bill.monthly, date: inputDate(installmentDate), label: "Parcela " + (index + 1) + "/" + bill.installments });
+        }
+        return result;
+      }
+
+      function upcomingItems() {
+        const expenseItems = currentData().expenses.filter(function (item) { return item.status !== "paga"; }).map(function (item) {
+          return { title: item.desc, subtitle: item.category || "Outros", amount: item.valor, date: item.due, kind: "Despesa" };
+        });
+        const billItems = currentData().bills.filter(function (item) { return item.status !== "quitada"; }).map(function (item) {
+          return { title: item.desc, subtitle: item.tipo === "parcelada" ? item.installments + "x de " + brl(item.monthly) : "Conta avulsa", amount: item.tipo === "parcelada" ? item.monthly : item.total, date: nextBillDate(item), kind: "Conta" };
+        });
+        return expenseItems.concat(billItems).filter(function (item) { return !!item.date; }).sort(function (a, b) { return parseDate(a.date) - parseDate(b.date); }).slice(0, 6);
+      }
+
+      function goalReserve() { return currentData().goals.reduce(function (sum, item) { return sum + goalMonthly(item.total, item.target); }, 0); }
+      function pendingDebt() { return currentData().bills.reduce(function (sum, item) { return sum + remainingBill(item); }, 0); }
+      function goalMonthly(total, target) { return safeNumber(total) / monthsLeft(target); }
+      function monthsLeft(target) { return Math.max(monthDiff(new Date(), parseDate(target)) + 1, 1); }
+      function remainingBill(item) { return item.status === "quitada" ? 0 : safeNumber(item.total); }
+      function nextBillDate(item) { if (item.tipo === "avulsa") return item.firstDue; const first = parseDate(item.firstDue), total = parseInt(item.installments || 1, 10), diff = monthDiff(first, new Date()); if (diff < 0) return item.firstDue; if (diff >= total) return inputDate(addMonths(first, total - 1)); return inputDate(addMonths(first, diff)); }
+
+      function setBillType(type) {
+        const next = type === "parcelada" ? "parcelada" : "avulsa";
+        currentData().activeBillType = next;
+        ui.billType.value = next;
+        ui.typeButtons.forEach(function (button) { button.classList.toggle("active", button.dataset.billType === next); });
+        ui.installmentsField.classList.toggle("hidden", next !== "parcelada");
+        previewBill();
+      }
+
+      function previewGoal() {
+        const total = parseCurrency(ui.goalTotal.value);
+        const target = ui.goalTarget.value;
+        ui.goalPreview.textContent = (!total || !target) ? "Defina o valor e o prazo para calcular quanto juntar por mês." : "Você precisará guardar " + brl(goalMonthly(total, target)) + " por mês durante " + monthText(monthsLeft(target)) + ".";
+      }
+
+      function previewBill() {
+        const total = parseCurrency(ui.billTotal.value);
+        const type = ui.billType.value;
+        const installments = Math.max(2, parseInt(ui.billInstallments.value || "2", 10));
+        ui.billPreview.textContent = type === "parcelada" && total > 0 ? "Pagamento mensal estimado: " + brl(total / installments) + " por " + monthText(installments) + "." : "Conta avulsa: o valor total entra de uma vez no mês do vencimento.";
+      }
+
+      function applyHistoryFilter() {
+        const data = currentData();
+        if (!data) return;
+        const start = ui.historyStart.value;
+        const end = ui.historyEnd.value;
+        if (!start || !end) return show("Escolha a data inicial e a data final do histórico.", "warning");
+        if (parseDate(start) > parseDate(end)) return show("A data inicial não pode ser maior que a final.", "danger");
+        data.filters.start = start;
+        data.filters.end = end;
+        persistRoot();
+        renderHistory();
+      }
+
+      function resetHistoryToCurrentMonth() {
+        const range = currentMonthRange();
+        const data = currentData();
+        if (!data) return;
+        data.filters.start = range.start;
+        data.filters.end = range.end;
+        persistRoot();
+        renderHistory();
+      }
+
+      function switchTab(tab, persistTab) {
+        const valid = ["dashboard", "movs", "history", "goals", "bills"];
+        const next = valid.indexOf(tab) >= 0 ? tab : "dashboard";
+        currentData().activeTab = next;
+        ui.tabButtons.forEach(function (button) { button.classList.toggle("active", button.dataset.tabBtn === next); });
+        ui.tabs.forEach(function (section) { section.classList.toggle("active", section.dataset.tab === next); });
+        if (persistTab) persistRoot();
+      }
+
+      function prepareDefaultDates() {
+        const today = inputDate(new Date());
+        const future = inputDate(addMonths(new Date(), 6));
+        if (!ui.incomeForm.data.value) ui.incomeForm.data.value = today;
+        if (!ui.expenseForm.due.value) ui.expenseForm.due.value = today;
+        if (!ui.goalForm.target.value) ui.goalForm.target.value = future;
+        if (!ui.billForm.firstDue.value) ui.billForm.firstDue.value = today;
+        ui.goalForm.target.min = today;
+        if (!currentData().filters || !currentData().filters.start || !currentData().filters.end) currentData().filters = currentMonthRange();
+        if (!currentData().activeBillType) currentData().activeBillType = "avulsa";
+        resetIncomeForm(); resetExpenseForm(); resetGoalForm(); resetBillForm();
+      }
+
+      function ensureCurrentUserData() {
+        const user = currentUser();
+        if (!user) return;
+        if (!user.preferences) user.preferences = { theme: root.theme || "light" };
+        if (!user.data) user.data = createEmptyUserData();
+        if (!user.data.filters) user.data.filters = currentMonthRange();
+        if (!Array.isArray(user.data.incomes)) user.data.incomes = [];
+        if (!Array.isArray(user.data.expenses)) user.data.expenses = [];
+        if (!Array.isArray(user.data.goals)) user.data.goals = [];
+        if (!Array.isArray(user.data.bills)) user.data.bills = [];
+      }
+
+      function createEmptyUserData() {
+        return { activeTab: "dashboard", activeBillType: "avulsa", filters: currentMonthRange(), incomes: [], expenses: [], goals: [], bills: [] };
+      }
+
+      function migrateLegacyData(legacy) {
+        return {
+          activeTab: "dashboard",
+          activeBillType: legacy.activeBillType || "avulsa",
+          filters: currentMonthRange(),
+          incomes: Array.isArray(legacy.incomes) ? legacy.incomes.map(function (item) { return { id: item.id || uid("inc"), desc: item.descricao || item.desc || "Receita", category: item.category || "Outros", valor: safeNumber(item.valor), data: item.data || inputDate(new Date()), createdAt: nowIso(), updatedAt: nowIso() }; }) : [],
+          expenses: Array.isArray(legacy.expenses) ? legacy.expenses.map(function (item) { return { id: item.id || uid("exp"), desc: item.descricao || item.desc || "Despesa", category: item.category || "Outros", valor: safeNumber(item.valor), due: item.vencimento || item.due || inputDate(new Date()), status: item.status || "pendente", paidAt: item.paidAt || "", createdAt: nowIso(), updatedAt: nowIso() }; }) : [],
+          goals: Array.isArray(legacy.goals) ? legacy.goals.map(function (item) { return { id: item.id || uid("goal"), nome: item.nome || "Meta", total: safeNumber(item.valorObjetivo || item.total), target: item.dataAlvo || item.target || inputDate(addMonths(new Date(), 6)), createdAt: nowIso(), updatedAt: nowIso() }; }) : [],
+          bills: Array.isArray(legacy.bills) ? legacy.bills.map(function (item) { const installments = item.parcelas || item.installments || 1; const total = safeNumber(item.valorTotal || item.total); return { id: item.id || uid("bill"), desc: item.descricao || item.desc || "Conta", category: item.category || "Outros", tipo: item.tipo || "avulsa", total: total, installments: installments, monthly: safeNumber(item.valorParcela || item.monthly || ((item.tipo === "parcelada") ? total / installments : total)), firstDue: item.primeiroVencimento || item.firstDue || inputDate(new Date()), status: item.status === "quitada" ? "quitada" : "pendente", paidAt: item.paidAt || "", createdAt: nowIso(), updatedAt: nowIso() }; }) : []
+        };
+      }
+
+      function loadRoot() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return normalizeRoot(JSON.parse(raw));
+        } catch (error) {}
+        let legacyData = null;
+        try {
+          const legacyRaw = localStorage.getItem(LEGACY_KEY);
+          legacyData = legacyRaw ? JSON.parse(legacyRaw) : null;
+        } catch (error) {}
+        return normalizeRoot({ currentUserId: null, theme: "light", users: [], legacyData: legacyData });
+      }
+
+      function normalizeRoot(raw) {
+        const users = Array.isArray(raw.users) ? raw.users.map(function (user) {
+          return { id: user.id || uid("user"), login: user.login || "perfil", password: user.password || "", profile: { firstName: user.profile && user.profile.firstName ? user.profile.firstName : "Usuário", lastName: user.profile && user.profile.lastName ? user.profile.lastName : "Local", birthDate: user.profile && user.profile.birthDate ? user.profile.birthDate : inputDate(new Date()), photo: user.profile && user.profile.photo ? user.profile.photo : "" }, preferences: { theme: user.preferences && user.preferences.theme ? user.preferences.theme : (raw.theme || "light") }, data: user.data ? user.data : createEmptyUserData() };
+        }) : [];
+        return { currentUserId: raw.currentUserId || null, theme: raw.theme || "light", users: users, legacyData: raw.legacyData || null };
+      }
+
+      function persistRoot() { localStorage.setItem(STORAGE_KEY, JSON.stringify(root)); }
+      function findUserByLogin(login) { const normalized = (login || "").trim().toLowerCase(); return root.users.find(function (user) { return user.login.trim().toLowerCase() === normalized; }) || null; }
+
+      function updateAvatar(imgNode, fallbackNode, photo, fallbackText) {
+        if (photo) {
+          imgNode.src = photo;
+          imgNode.classList.remove("hidden");
+          fallbackNode.classList.add("hidden");
+        } else {
+          imgNode.classList.add("hidden");
+          imgNode.removeAttribute("src");
+          fallbackNode.classList.remove("hidden");
+          fallbackNode.textContent = fallbackText;
+        }
+      }
+
+      function updateProfilePreview(photo, name, login, fallbackText) {
+        ui.profileDisplayName.textContent = name.trim();
+        ui.profileDisplayLogin.textContent = login;
+        updateAvatar(ui.profileAvatarImage, ui.profileAvatarFallback, photo, fallbackText);
+      }
+
+      function fullName(user) { return (user.profile.firstName + " " + user.profile.lastName).trim(); }
+      function initials(firstName, lastName) { const left = (firstName || "").trim().charAt(0); const right = (lastName || "").trim().charAt(0); return ((left + right) || "U").toUpperCase(); }
+
+      function groupTotals(items, labelGetter, valueGetter) {
+        const totals = {};
+        items.forEach(function (item) { const label = labelGetter(item) || "Outros"; totals[label] = (totals[label] || 0) + safeNumber(valueGetter(item)); });
+        return Object.keys(totals).sort().map(function (label) { return { label: label, total: totals[label] }; });
+      }
+
+      function extractCategoryFromSubtitle(subtitle) { if (!subtitle) return "Outros"; const parts = subtitle.split("•"); return parts.length > 1 ? parts[parts.length - 1].trim() : subtitle.trim(); }
+      function currentMonthRange() { const now = new Date(); return { start: inputDate(new Date(now.getFullYear(), now.getMonth(), 1)), end: inputDate(new Date(now.getFullYear(), now.getMonth() + 1, 0)) }; }
+      function inRange(dateValue, startValue, endValue) { const date = parseDate(dateValue), start = parseDate(startValue), end = parseDate(endValue); return !!date && !!start && !!end && date >= start && date <= end; }
+      function isOverdue(dateValue) { const date = parseDate(dateValue); if (!date) return false; const today = new Date(); today.setHours(0, 0, 0, 0); return date < today; }
+      function monthDiff(start, end) { if (!start || !end) return 0; return (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth()); }
+      function addMonths(date, amount) { const base = new Date(date), day = base.getDate(), first = new Date(base.getFullYear(), base.getMonth() + amount, 1), lastDay = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(); first.setDate(Math.min(day, lastDay)); return first; }
+      function parseDate(value) { if (!value || typeof value !== "string") return null; const parts = value.split("-").map(function (item) { return parseInt(item, 10); }); if (parts.length !== 3 || parts.some(function (item) { return Number.isNaN(item); })) return null; return new Date(parts[0], parts[1] - 1, parts[2]); }
+      function inputDate(date) { return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0"); }
+      function monthLabel(date) { return new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(date); }
+      function dateText(value) { const date = parseDate(value); return date ? new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }).format(date) : "--"; }
+      function maskCurrency(value) { const digits = String(value || "").replace(/\D/g, ""); return digits ? brl(Number(digits) / 100) : ""; }
+      function parseCurrency(value) { if (typeof value !== "string" || !value.trim()) return 0; const normalized = Number(value.replace(/[^\d,.-]/g, "").replace(/\./g, "").replace(",", ".")); return Number.isFinite(normalized) ? normalized : 0; }
+      function brl(value) { return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(safeNumber(value)); }
+      function safeNumber(value) { const parsed = Number(value); return Number.isFinite(parsed) ? parsed : 0; }
+      function countText(value, singular, plural) { return value + " " + (value === 1 ? singular : plural); }
+      function monthText(value) { return countText(value, "mês", "meses"); }
+      function uid(prefix) { return prefix + "-" + Date.now() + "-" + Math.random().toString(16).slice(2, 8); }
+      function nowIso() { return new Date().toISOString(); }
+      function show(message, tone) { ui.alertText.textContent = message; ui.alertBox.className = "alert " + (tone || "warning"); }
+      function hideAlert() { ui.alertBox.className = "alert hidden"; }
+      function esc(value) { return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;").replace(/'/g, "&#39;"); }
+      function fileToDataUrl(file) { return new Promise(function (resolve, reject) { const reader = new FileReader(); reader.onload = function (event) { resolve(event.target.result); }; reader.onerror = reject; reader.readAsDataURL(file); }); }
+    }());
+  </script>
+</body>
+</html>
+
+
+
+
